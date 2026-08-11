@@ -30,11 +30,12 @@ fun AppNavHost(splashDismissed: Boolean = true) {
         entryProvider = entryProvider {
             entry<StartRoute> {
                 StartScreen(splashDismissed = splashDismissed) { selectedTabIndex ->
+                    backStack.clear()
                     backStack.add(MainRoute(selectedTabIndex))
                 }
             }
             entry<MainRoute> {
-                MainScreen()
+                MainScreen(it.selectedTabIndex)
             }
         })
 }

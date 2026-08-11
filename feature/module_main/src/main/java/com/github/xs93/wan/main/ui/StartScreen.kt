@@ -1,6 +1,8 @@
 package com.github.xs93.wan.main.ui
 
 import android.app.Activity
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -9,14 +11,16 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.github.xs93.compose.theme.AppThemePreviewWrapper
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -38,13 +43,26 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun StartScreen(splashDismissed: Boolean, toMain: (selectedTabIndex: Int) -> Unit) {
     val view = LocalView.current
-    SideEffect {
+    DisposableEffect(Unit) {
         val window = (view.context as Activity).window
         val controller = WindowCompat.getInsetsController(window, view)
         controller.isAppearanceLightStatusBars = false
         controller.isAppearanceLightNavigationBars = false
+        onDispose {
+            controller.isAppearanceLightStatusBars = true
+            controller.isAppearanceLightNavigationBars = true
+        }
     }
-    var countdownTime by remember { mutableIntStateOf(3) }
+    var countdownTime by remember { mutableIntStateOf(5) }
+    // 数字缩放动画：每次倒计时数字变化时，从大缩放到正常大小，同时从透明渐变到不透明
+    val numberScale = remember { Animatable(3f) }
+    val numberAlpha = remember { Animatable(1f) }
+    LaunchedEffect(countdownTime) {
+        numberScale.snapTo(1.8f)
+        numberAlpha.snapTo(1f)
+        launch { numberScale.animateTo(1f, tween(1000)) }
+        launch { numberAlpha.animateTo(0f, tween(1000, delayMillis = 500)) }
+    }
     // 等待系统 SplashScreen 退出后再开始倒计时，避免倒计时在 Splash 显示期间提前进行
     LaunchedEffect(splashDismissed) {
         if (!splashDismissed) return@LaunchedEffect
@@ -66,7 +84,10 @@ fun StartScreen(splashDismissed: Boolean, toMain: (selectedTabIndex: Int) -> Uni
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onPrimary,
             fontSize = 40.sp,
-            modifier = Modifier.wrapContentSize(Alignment.Center)
+            modifier = Modifier
+                .wrapContentSize(Alignment.Center)
+                .scale(numberScale.value)
+                .alpha(numberAlpha.value)
         )
     }
 }
