@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.google.hilt)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -39,6 +40,7 @@ dependencies {
     api(project(":core:lib_ui"))
     api(project(":core:lib_widget"))
     api(project(":core:lib_coil"))
+    api(project(":core:lib_compose"))
     api(project(":feature:lib_model"))
     api(project(":feature:lib_data"))
     api(project(":feature:lib_domain"))

@@ -1,22 +1,11 @@
 package com.github.xs93.wan.login.activity
 
 import android.os.Bundle
-import androidx.activity.viewModels
-import androidx.core.graphics.Insets
-import androidx.core.view.updatePadding
-import androidx.core.widget.doOnTextChanged
-import com.github.xs93.core.ktx.observerEvent
-import com.github.xs93.core.ktx.observerState
-import com.github.xs93.core.ktx.setSingleClickListener
-import com.github.xs93.core.ktx.string
-import com.github.xs93.core.toast.ToastUtils.showToast
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBActivity
-import com.github.xs93.ui.base.viewmodel.registerCommonEvent
-import com.github.xs93.wan.login.R
-import com.github.xs93.wan.login.databinding.LoginActivityBinding
-import com.github.xs93.wan.login.viewmodel.LoginAction
-import com.github.xs93.wan.login.viewmodel.LoginEvent
-import com.github.xs93.wan.login.viewmodel.LoginViewModel
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.wan.login.compose.LoginScreen
 import com.github.xs93.wan.router.PageRouterPath
 import com.therouter.router.Route
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,82 +17,24 @@ import dagger.hilt.android.AndroidEntryPoint
  * @date 2026/2/2
  * @description 登录界面
  *
+ * 已由 Compose 版 [com.github.xs93.wan.login.compose.LoginScreen] 承载,
+ * 原 login_activity.xml 与 ViewBinding 保留但不再被 inflate。
  */
 @AndroidEntryPoint
 @Route(path = PageRouterPath.ACTIVITY_LOGIN)
-class LoginActivity : BaseVBActivity<LoginActivityBinding>(LoginActivityBinding::inflate) {
+class LoginActivity : AppCompatActivity() {
 
-
-    private val loginViewModel: LoginViewModel by viewModels()
-
-    override fun initView(savedInstanceState: Bundle?) {
-        vBinding.apply {
-            with(toolbar) {
-                setNavigationOnClickListener {
-                    finish()
-                }
-            }
-
-            with(etAccount) {
-                doOnTextChanged { text, _, _, _ ->
-                    if (!text.isNullOrBlank()) {
-                        loginViewModel.loginAction.send(
-                            LoginAction.AccountErrorEnableAction(false)
-                        )
-                    }
-                }
-            }
-
-            with(etPassword) {
-                doOnTextChanged { text, _, _, _ ->
-                    if (!text.isNullOrBlank()) {
-                        loginViewModel.loginAction.send(
-                            LoginAction.PwdErrorEnableAction(false)
-                        )
-                    }
-                }
-            }
-
-            with(btnLogin) {
-                setSingleClickListener {
-                    val username = etAccount.text?.toString()?.trim()
-                    val password = etPassword.text?.toString()?.trim()
-                    loginViewModel.loginAction.send(
-                        LoginAction.ClickLoginAction(
-                            username,
-                            password
-                        )
-                    )
-                }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        setContent {
+            // darkTheme 默认取 isSystemInDarkTheme(), 会跟随 AppCompatDelegate 的夜间设置
+            AppTheme {
+                LoginScreen(
+                    onBack = { finish() },
+                    onLoginSuccess = { finish() },
+                )
             }
         }
-    }
-
-
-    override fun initObserver(savedInstanceState: Bundle?) {
-        super.initObserver(savedInstanceState)
-        loginViewModel.registerCommonEvent(this)
-
-        observerState(loginViewModel.loginStateFlow) {
-
-        }
-
-        observerEvent(loginViewModel.loginEventFlow) {
-            when (it) {
-                is LoginEvent.LoginResultEvent -> {
-                    if (it.success) {
-                        showToast(R.string.login_success)
-                        finish()
-                    } else {
-                        showToast(it.errorMsg ?: string(R.string.login_failed))
-                    }
-                }
-            }
-        }
-    }
-
-    override fun onSystemBarInsetsChanged(insets: Insets) {
-        super.onSystemBarInsetsChanged(insets)
-        vBinding.toolbar.updatePadding(top = insets.top)
     }
 }

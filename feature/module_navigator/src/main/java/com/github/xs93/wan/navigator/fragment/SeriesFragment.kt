@@ -1,9 +1,8 @@
 package com.github.xs93.wan.navigator.fragment
 
-import android.os.Bundle
-import android.view.View
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBFragment
-import com.github.xs93.wan.navigator.databinding.FragmentNavigatorChildSeriesBinding
+import androidx.compose.runtime.Composable
+import com.github.xs93.compose.base.BaseComposeFragment
+import com.github.xs93.wan.navigator.compose.SeriesScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -13,22 +12,20 @@ import dagger.hilt.android.AndroidEntryPoint
  * @version v1.0
  * @date 2024/8/7 15:06
  * @email 466911254@qq.com
+ *
+ * 已由 Compose 版 [SeriesScreen] 承载, 原 fragment_navigator_child_series.xml 保留但不再被 inflate。
  */
 @AndroidEntryPoint
-class SeriesFragment : BaseVBFragment<FragmentNavigatorChildSeriesBinding>(
-    FragmentNavigatorChildSeriesBinding::inflate
-) {
+class SeriesFragment : BaseComposeFragment() {
 
     companion object {
         fun newInstance(): SeriesFragment {
-            val args = Bundle()
-            val fragment = SeriesFragment()
-            fragment.arguments = args
-            return fragment
+            return SeriesFragment()
         }
     }
 
-    override fun initView(view: View, savedInstanceState: Bundle?) {
-
+    @Composable
+    override fun ScreenContent() {
+        SeriesScreen()
     }
 }

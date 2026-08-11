@@ -1,23 +1,27 @@
 [versions]
 minSdk = "26"
 targetSdk = "37"
-androidGradlePlugin = "9.2.1"
+androidGradlePlugin = "9.3.1"
 kotlin = "2.4.10"
 kotlinCoroutines = "1.11.0"
 kotlinxSerialization = "1.11.0"
-ksp = "2.3.7"
+ksp = "2.3.10"
 androidxAppcompat = "1.7.1"
 androidxActivity = "1.13.0"
 androidxLifecycle = "2.11.0"
 androidxHilt = "2.60.1"
 androidxRoom = "2.8.4"
 
-anroidxMedia3 = "1.10.1"
+anroidxMedia3 = "1.11.0"
 androidxCamera = "1.6.1"
 #1.1.5有问题,不要升级
 androidxDataStore = "1.2.1"
 androidxComposeBom = "2026.06.01"
+# 注意: androidxComposeCompiler 对 Kotlin 2.4.10 已失效, 改用 org.jetbrains.kotlin.plugin.compose 插件(版本跟随 kotlin), 该行仅保留不再引用
 androidxComposeCompiler = "1.5.4"
+androidxNavigation = "2.9.8"
+androidxHiltNavigationCompose = "1.4.0"
+androidxNavigation3 = "1.2.0-alpha07"
 
 okHttp = "5.4.0"
 retrofit = "3.0.0"
@@ -49,8 +53,8 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "androidxActivity" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
 androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version = "1.8.9" }
-androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version = "2.2.1" }
-androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version = "1.1.1" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version = "2.2.2" }
+androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version = "1.1.2" }
 androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version = "1.2.0" }
 androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version = "1.1.0" }
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version = "1.4.0" }
@@ -99,6 +103,7 @@ androidx-meida3-datasource-okhttp = { module = "androidx.media3:media3-datasourc
 #Compose 组件
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidxComposeBom" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-material-iconsCore = { group = "androidx.compose.material", name = "material-icons-core" }
 androidx-compose-material3-android = { group = "androidx.compose.material3", name = "material3-android", version.ref = "material3Android" }
 androidx-compose-lifecycleViewModel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
@@ -112,6 +117,14 @@ androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-toolin
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 #debugImplementation依赖
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+#Compose 导航与 Hilt 集成
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "androidxNavigation" }
+androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "androidxHiltNavigationCompose" }
+#lifecycle-runtime-compose 提供 collectAsStateWithLifecycle
+androidx-lifecycle-runtimeCompose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidxLifecycle" }
+#Naviagtion3(https://developer.android.google.cn/jetpack/androidx/releases/navigation3)
+androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "androidxNavigation3" }
+androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "androidxNavigation3" }
 
 #google dagger hilt(https://github.com/google/dagger/releases)
 androidx-hilt = { module = "com.google.dagger:hilt-android", version.ref = "androidxHilt" }
@@ -165,7 +178,7 @@ androidAutoSize = { group = "com.github.JessYanCoding", name = "AndroidAutoSize"
 
 #(从 v2.0.0 开始，MMKV 不再支持 32 位架构和 API 级别 22 或 21，如果需要 32 位或 API 级别 21~22，请使用 v1.3.x LTS 系列)
 #key-value 持久化库(https://github.com/Tencent/MMKV)
-mmkv = { module = "com.tencent:mmkv", version = "2.4.0" }
+mmkv = { module = "com.tencent:mmkv", version = "2.4.1" }
 
 #图片加载库(https://github.com/coil-kt/coil)
 coil3-core = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coilVersion" }
@@ -173,6 +186,7 @@ coil3-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp
 coil3-gif = { group = "io.coil-kt.coil3", name = "coil-gif", version.ref = "coilVersion" }
 coil3-svg = { group = "io.coil-kt.coil3", name = "coil-svg", version.ref = "coilVersion" }
 coil3-video = { group = "io.coil-kt.coil3", name = "coil-video", version.ref = "coilVersion" }
+coil3-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coilVersion" }
 
 #UI库
 checkableView = { group = "com.github.xs93", name = "CheckableView", version = "1.0.2" }
@@ -240,6 +254,8 @@ android-library = { id = "com.android.library", version.ref = "androidGradlePlug
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+#Compose 编译器插件(版本跟随 kotlin)
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 #google hilt(https://github.com/google/dagger/releases)
 google-hilt = { id = "com.google.dagger.hilt.android", version.ref = "androidxHilt" }
 #google ksp 代替kapt(https://github.com/google/ksp)

@@ -1,158 +1,27 @@
 package com.github.xs93.wan.home.fragment
 
-import android.os.Bundle
-import android.view.View
-import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.chad.library.adapter4.QuickAdapterHelper
-import com.chad.library.adapter4.loadState.LoadState
-import com.chad.library.adapter4.loadState.trailing.TrailingLoadStateAdapter
-import com.chad.library.adapter4.util.addOnDebouncedChildClick
-import com.chad.library.adapter4.util.setOnDebouncedItemClick
-import com.github.xs93.core.ktx.observerState
-import com.github.xs93.core.utils.net.KNetwork
-import com.github.xs93.statuslayout.MultiStatusLayout
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBFragment
-import com.github.xs93.ui.base.viewmodel.registerCommonEvent
-import com.github.xs93.wan.common.R
-import com.github.xs93.wan.common.adapter.CommonArticleListAdapter
-import com.github.xs93.wan.common.model.ListUiState
-import com.github.xs93.wan.home.databinding.HomeFragmentAnswerBinding
-import com.github.xs93.wan.home.viewmodel.AnswerUiAction
-import com.github.xs93.wan.home.viewmodel.AnswerViewModel
-import com.github.xs93.wan.model.event.CollectEvent
+import androidx.compose.runtime.Composable
+import com.github.xs93.compose.base.BaseComposeFragment
+import com.github.xs93.wan.home.compose.AnswerScreen
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 
 /**
- * 问答界面
+ * 问答Fragment
  *
  * @author XuShuai
- * @version v1.0
- * @date 2023/8/18 14:29
- * @email 466911254@qq.com
+ *
+ * 已由 Compose 版 [AnswerScreen] 承载, 原 home_fragment_answer.xml 保留但不再被 inflate。
  */
 @AndroidEntryPoint
-class AnswerFragment :
-    BaseVBFragment<HomeFragmentAnswerBinding>(HomeFragmentAnswerBinding::inflate) {
-
+class AnswerFragment : BaseComposeFragment() {
     companion object {
         fun newInstance(): AnswerFragment {
-            val args = Bundle()
-            val fragment = AnswerFragment()
-            fragment.arguments = args
-            return fragment
+            return AnswerFragment()
         }
     }
 
-    private val viewModel: AnswerViewModel by viewModels()
-
-    private var articleAdapter: CommonArticleListAdapter? = null
-    private var quickAdapterHelper: QuickAdapterHelper? = null
-
-    override fun initView(view: View, savedInstanceState: Bundle?) {
-        vBinding.apply {
-            with(pageLayout) {
-                setRetryClickListener {
-                    viewModel.uiAction.send(AnswerUiAction.InitPageData)
-                }
-            }
-
-            with(refreshLayout) {
-                setOnRefreshListener {
-                    viewModel.uiAction.send(AnswerUiAction.RequestArticleData(true))
-                }
-            }
-
-            with(rvArticleList) {
-                layoutManager = LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
-
-                val homeArticleAdapter = CommonArticleListAdapter().apply {
-                    // 用于异步恢复状态
-                    stateRestorationPolicy =
-                        RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-                    setOnDebouncedItemClick { _, _, position ->
-                        items[position]
-//                        ArticleWebActivity.start(requireContext(), article.link)
-                    }
-                    addOnDebouncedChildClick(R.id.img_collect) { adapter, _, position ->
-                        val article = adapter.getItem(position)
-                        article.let {
-                            viewModel.uiAction.send(
-                                AnswerUiAction.CollectArticle(CollectEvent(it.id, it.collect.not()))
-                            )
-                        }
-                    }
-                }.also { articleAdapter = it }
-                val adapterHelper = QuickAdapterHelper.Builder(homeArticleAdapter)
-                    .setTrailingLoadStateAdapter(object :
-                        TrailingLoadStateAdapter.OnTrailingListener {
-                        override fun onLoad() {
-                            viewModel.uiAction.send(AnswerUiAction.RequestArticleData(false))
-                        }
-
-                        override fun onFailRetry() {
-                            viewModel.uiAction.send(AnswerUiAction.RequestArticleData(false))
-                        }
-
-                        override fun isAllowLoading(): Boolean {
-                            return !vBinding.refreshLayout.isRefreshing
-                        }
-                    })
-                    .build()
-                    .also { quickAdapterHelper = it }
-                adapterHelper.trailingLoadStateAdapter?.apply {
-                    isAutoLoadMore = true
-                    preloadSize = 4
-                }
-                adapter = adapterHelper.adapter
-            }
-        }
-
-        KNetwork.networkFlow.onEach {
-            if (vBinding.pageLayout.getViewStatus() == MultiStatusLayout.STATE_NO_NETWORK && it.isConnected) {
-                viewModel.uiAction.send(AnswerUiAction.InitPageData)
-            }
-        }.launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-
-    override fun initObserver(savedInstanceState: Bundle?) {
-        super.initObserver(savedInstanceState)
-
-        viewModel.registerCommonEvent(this)
-
-        observerState(viewModel.uiStateFlow.map { it.pageStatus }) {
-            vBinding.pageLayout.showViewByStatus(it.status)
-        }
-
-        observerState(viewModel.uiStateFlow.map { it.articlesListState }) {
-            when (val uiState = it.listUiState) {
-                ListUiState.IDLE -> {}
-                is ListUiState.RequestStart -> {
-                    vBinding.refreshLayout.isRefreshing = uiState.refreshing
-                }
-
-                is ListUiState.RequestFinish -> {
-                    vBinding.refreshLayout.isRefreshing = false
-                    articleAdapter?.submitList(it.data) {
-                        quickAdapterHelper?.trailingLoadState =
-                            LoadState.NotLoading(uiState.noMoreData)
-                    }
-                }
-
-                is ListUiState.RequestFinishFailed -> {
-                    vBinding.refreshLayout.isRefreshing = false
-                    quickAdapterHelper?.trailingLoadState = LoadState.Error(uiState.error)
-                }
-            }
-        }
-    }
-
-    override fun onFirstVisible() {
-        viewModel.uiAction.send(AnswerUiAction.InitPageData)
+    @Composable
+    override fun ScreenContent() {
+        AnswerScreen()
     }
 }

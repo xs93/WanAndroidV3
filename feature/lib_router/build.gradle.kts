@@ -30,4 +30,6 @@ dependencies {
     implementation(libs.androidx.core.kts)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.therouter.router)
+    api(libs.androidx.navigation3.runtime)
+    api(libs.androidx.navigation3.ui)
 }

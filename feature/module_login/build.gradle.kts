@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.google.hilt)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -38,6 +39,9 @@ android {
 dependencies {
 
     implementation(project(":feature:lib_common"))
+    // Compose 主题与 MVI 桥接
+    implementation(project(":core:lib_compose"))
+    implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.therouter.router)
     ksp(libs.therouter.ksp)

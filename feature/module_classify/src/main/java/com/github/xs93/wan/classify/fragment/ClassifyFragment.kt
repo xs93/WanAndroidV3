@@ -1,9 +1,8 @@
 package com.github.xs93.wan.classify.fragment
 
-import android.os.Bundle
-import android.view.View
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBFragment
-import com.github.xs93.wan.classify.databinding.FragmentClassifyBinding
+import androidx.compose.runtime.Composable
+import com.github.xs93.compose.base.BaseComposeFragment
+import com.github.xs93.wan.classify.compose.ClassifyScreen
 import com.github.xs93.wan.router.PageRouterPath
 import com.therouter.router.Route
 
@@ -14,21 +13,20 @@ import com.therouter.router.Route
  * @version v1.0
  * @date 2023/5/22 14:24
  * @email 466911254@qq.com
+ *
+ * 已由 Compose 版 [ClassifyScreen] 承载, 原 fragment_classify.xml 保留但不再被 inflate。
  */
 @Route(path = PageRouterPath.FRAGMENT_CLASSIFY)
-class ClassifyFragment :
-    BaseVBFragment<FragmentClassifyBinding>(FragmentClassifyBinding::inflate) {
+class ClassifyFragment : BaseComposeFragment() {
 
     companion object {
         fun newInstance(): ClassifyFragment {
-            val args = Bundle()
-            val fragment = ClassifyFragment()
-            fragment.arguments = args
-            return fragment
+            return ClassifyFragment()
         }
     }
 
-    override fun initView(view: View, savedInstanceState: Bundle?) {
-
+    @Composable
+    override fun ScreenContent() {
+        ClassifyScreen()
     }
 }

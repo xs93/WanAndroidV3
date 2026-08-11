@@ -19,6 +19,8 @@
     </style>
 
     <style name="AppTheme" parent="AppBaseTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <!-- 关闭阴影效果带来的Material控件背景色被改变导致的不一致 -->
         <item name="elevationOverlayEnabled">false</item>

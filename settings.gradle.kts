@@ -11,6 +11,7 @@ include(":core:lib_ui")
 include(":core:lib_coil")
 include(":core:lib_widget")
 include(":core:lib_camera")
+include(":core:lib_compose")
 
 include(":feature:lib_res")
 include(":feature:lib_router")

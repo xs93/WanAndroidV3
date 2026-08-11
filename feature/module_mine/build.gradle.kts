@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.google.hilt)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -34,6 +35,7 @@ android {
 
 dependencies {
     implementation(project(":feature:lib_common"))
+    implementation(project(":core:lib_compose"))
 
     implementation(libs.therouter.router)
     ksp(libs.therouter.ksp)
