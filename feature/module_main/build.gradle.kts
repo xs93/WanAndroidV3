@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.google.hilt)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -36,17 +37,14 @@ dependencies {
     // Compose 主题与 MVI 桥接
     implementation(project(":core:lib_compose"))
 
-    // 底部导航 Tab 对应的业务模块
-    implementation(project(":feature:module_home"))
-    implementation(project(":feature:module_navigator"))
-    implementation(project(":feature:module_classify"))
-    implementation(project(":feature:module_mine"))
+    // 底部导航 Tab 业务模块通过 Hilt + Navigation3 Entry 注入, 不再直接依赖
 
     implementation(libs.therouter.router)
     ksp(libs.therouter.ksp)
 
     implementation(libs.androidx.hilt)
     ksp(libs.androidx.hilt.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.androidx.core.splashscreen)
 }

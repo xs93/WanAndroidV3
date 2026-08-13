@@ -1,49 +1,70 @@
 package com.github.xs93.wan.main.ui
 
-import android.app.Activity
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.ui.NavDisplay
 import com.github.xs93.compose.theme.AppThemePreviewWrapper
+import com.github.xs93.compose.theme.mainTabNormalColor
 import com.github.xs93.core.toast.ToastUtils
-import com.github.xs93.wan.classify.compose.ClassifyScreen
-import com.github.xs93.wan.home.compose.HomeScreen
 import com.github.xs93.wan.main.R
-import com.github.xs93.wan.mine.compose.MineScreen
-import com.github.xs93.wan.navigator.compose.NavigatorScreen
-import com.github.xs93.wan.router.ClassifyTabRoute
-import com.github.xs93.wan.router.HomeTabRoute
-import com.github.xs93.wan.router.MineTabRoute
-import com.github.xs93.wan.router.NavigatorTabRoute
+import com.github.xs93.wan.router.AppRoute
+import com.github.xs93.wan.router.LocalMainTabsState
+import com.github.xs93.wan.router.MainTabState
+import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
 
 /**
  * @author XuShuai
  * @version v1.0
  * @date 2026/8/11 14:39
- * @description 首页, 底部导航栏基于 Navigation3 实现, 每个 Tab 对应一个 NavKey
+ * @description 首页, 底部导航栏基于 HorizontalPager 实现, 滑动/点击均可切换 Tab, 所有 Tab 页面常驻保活;
+ * 各 Tab 页面内容通过 Navigation3 路由 Entry 解析, 由业务模块经 Hilt 注入, 本模块不直接依赖业务模块
  *
  */
 
@@ -51,91 +72,164 @@ import com.github.xs93.wan.router.NavigatorTabRoute
  * 底部导航 Tab 描述
  */
 private data class BottomTab(
-    val route: NavKey,
+    val route: AppRoute.MainTabRoute,
     @param:StringRes val labelResId: Int,
     @param:DrawableRes val iconResId: Int,
 )
 
 private val bottomTabs = listOf(
     BottomTab(
-        HomeTabRoute,
+        AppRoute.MainTabRoute.HomeTabRoute,
         R.string.main_content_bottom_menu_home,
         R.drawable.main_ic_nav_menu_home
     ),
     BottomTab(
-        NavigatorTabRoute,
+        AppRoute.MainTabRoute.NavigatorTabRoute,
         R.string.main_content_bottom_menu_navigator,
         R.drawable.main_ic_nav_menu_navigation
     ),
     BottomTab(
-        ClassifyTabRoute,
+        AppRoute.MainTabRoute.ClassifyTabRoute,
         R.string.main_content_bottom_menu_classify,
         R.drawable.main_ic_nav_menu_tree
     ),
     BottomTab(
-        MineTabRoute,
+        AppRoute.MainTabRoute.MineTabRoute,
         R.string.main_content_bottom_menu_mine,
         R.drawable.main_ic_nav_menu_mine
-    ),
+    )
 )
 
+
+private val BottomBarHeight: Dp = 64.dp
+private val TabIconSize: Dp = 24.dp
+
+/**
+ * 双击返回键退出的最大间隔
+ */
+private const val BACK_EXIT_INTERVAL_MS = 2000L
+
 @Composable
-fun MainScreen(selectedTabIndex: Int? = null) {
-    val context = LocalContext.current
+fun MainScreen(tabEntryProvider: (NavKey) -> NavEntry<NavKey> = { key -> NavEntry(key) {} }) {
+    val activity = LocalActivity.current
     var lastBackClick by remember { mutableLongStateOf(0) }
+    val pressBackAgainTip = stringResource(R.string.main_content_press_back_again_to_exit)
 
-    val startTab = bottomTabs[(selectedTabIndex ?: 0).coerceIn(bottomTabs.indices)]
-    // Tab 返回栈: 栈顶即当前选中的 Tab, 栈中每个 Tab 唯一, 返回键逐级回退到进入时的 Tab
-    val tabBackStack = remember { mutableStateListOf<NavKey>(startTab.route) }
+    val mainTabState = LocalMainTabsState.current
+    val currentTab = mainTabState.currentTab.coerceIn(bottomTabs.indices)
+    val pagerState = rememberPagerState(initialPage = currentTab) {
+        bottomTabs.size
+    }
+    val coroutineScope = rememberCoroutineScope()
 
-    // 返回栈仅剩一个 Tab 时, 双击返回键退出应用; 否则交给 NavDisplay 出栈
-    BackHandler(enabled = tabBackStack.size <= 1) {
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastBackClick > 1000) {
-            lastBackClick = now
-            ToastUtils.showToast("再按一次返回键退出应用")
+    // 外部修改 MainTabState (如启动页指定 Tab) 时驱动 Pager 切换
+    LaunchedEffect(currentTab) {
+        if (currentTab != pagerState.currentPage) {
+            pagerState.scrollToPage(currentTab)
+        }
+    }
+
+    // Pager 滑动/点击切换并停稳后回写 MainTabState, 与 LocalMainTabsState 保持双向同步;
+    // 用 settledPage 而非 currentPage, 避免拖拽中途对外抖动 Tab 状态
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            if (mainTabState.currentTab != page) {
+                mainTabState.currentTab = page
+            }
+        }
+    }
+
+    // MainScreen 是 NavDisplay 的根路由, 返回键统一在此消费:
+    // 非首页 Tab 先回到首页 Tab; 已在首页 Tab 时双击退出应用
+    BackHandler {
+        if (pagerState.currentPage != 0) {
+            coroutineScope.launch { pagerState.animateScrollToPage(0) }
         } else {
-            (context as? Activity)?.finish()
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastBackClick > BACK_EXIT_INTERVAL_MS) {
+                lastBackClick = now
+                ToastUtils.showToast(pressBackAgainTip)
+            } else {
+                activity?.finish()
+            }
         }
     }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            NavigationBar {
-                bottomTabs.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tabBackStack.lastOrNull() == tab.route,
-                        onClick = {
-                            if (tabBackStack.lastOrNull() != tab.route) {
-                                tabBackStack.remove(tab.route)
-                                tabBackStack.add(tab.route)
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                painter = painterResource(tab.iconResId),
-                                contentDescription = stringResource(tab.labelResId)
-                            )
-                        },
-                        label = { Text(text = stringResource(tab.labelResId)) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .dropShadow(
+                        shape = RectangleShape,
+                        shadow = Shadow(
+                            radius = 6.dp,
+                            spread = 6.dp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                        )
                     )
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .navigationBarsPadding(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                bottomTabs.forEachIndexed { index, tab ->
+                    val selected = index == pagerState.currentPage
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = true)
+                            .height(BottomBarHeight)
+                            .selectable(
+                                selected = selected,
+                                role = Role.Tab,
+                                onClick = {
+                                    coroutineScope.launch {
+                                        if ((pagerState.currentPage - index).absoluteValue > 1) {
+                                            pagerState.scrollToPage(index)
+                                        } else {
+                                            pagerState.animateScrollToPage(index)
+                                        }
+                                    }
+                                }),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        val color =
+                            if (selected) MaterialTheme.colorScheme.primary else mainTabNormalColor
+                        Icon(
+                            painter = painterResource(tab.iconResId),
+                            contentDescription = stringResource(tab.labelResId),
+                            modifier = Modifier.size(TabIconSize),
+                            tint = color
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            stringResource(tab.labelResId),
+                            fontSize = 14.sp,
+                            color = color,
+                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium
+                        )
+                    }
                 }
             }
         }
     ) { innerPadding ->
-        NavDisplay(
-            backStack = tabBackStack,
-            modifier = Modifier
+        HorizontalPager(
+            pagerState, modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            entryProvider = entryProvider {
-                entry<HomeTabRoute> { HomeScreen() }
-                entry<NavigatorTabRoute> { NavigatorScreen() }
-                entry<ClassifyTabRoute> { ClassifyScreen() }
-                entry<MineTabRoute> { MineScreen() }
-            }
-        )
+                .padding(innerPadding)
+                .background(MaterialTheme.colorScheme.background),
+            // 所有 Tab 页面常驻, 切换时不丢失列表滚动位置等页面状态
+            beyondViewportPageCount = bottomTabs.size - 1
+        ) { page ->
+            // 通过路由 Entry 解析 Tab 页面内容, 具体实现由各业务模块提供
+            val route = bottomTabs[page].route
+            val entry = remember(route, tabEntryProvider) { tabEntryProvider(route) }
+            entry.Content()
+        }
     }
 }
 
@@ -143,5 +237,8 @@ fun MainScreen(selectedTabIndex: Int? = null) {
 @Composable
 @PreviewWrapper(wrapper = AppThemePreviewWrapper::class)
 fun MainScreenPreview() {
-    MainScreen(0)
+    // 预览环境没有宿主提供 MainTabsState, 此处补一个默认值, 避免 LocalMainTabsState 默认 factory 抛错
+    CompositionLocalProvider(LocalMainTabsState provides remember { MainTabState(0) }) {
+        MainScreen()
+    }
 }

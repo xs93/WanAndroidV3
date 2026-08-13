@@ -68,6 +68,8 @@ captures/
 .externalNativeBuild
 .cxx/
 
+.kotlin/
+
 # Google Services (e.g. APIs or Firebase)
 # google-services.json
 
@@ -95,4 +97,3 @@ lint/tmp/
 
 # Android Profiling
 *.hprof
-

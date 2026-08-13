@@ -1,0 +1,32 @@
+package com.github.xs93.wan.home.di
+
+import com.github.xs93.wan.home.compose.HomeScreen
+import com.github.xs93.wan.router.AppRoute
+import com.github.xs93.wan.router.EntryProviderInstaller
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+
+/**
+ * @author XuShuai
+ * @version v1.0
+ * @date 2026/8/12
+ * @description Home 模块路由 Entry 贡献
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+object HomeNavEntryModule {
+
+    /**
+     * 注册首页 Tab 的路由 Entry
+     */
+    @Provides
+    @IntoSet
+    fun provideHomeTabEntry(): EntryProviderInstaller = {
+        entry<AppRoute.MainTabRoute.HomeTabRoute> {
+            HomeScreen()
+        }
+    }
+}

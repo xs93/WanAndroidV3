@@ -6,6 +6,7 @@
     <string name="main_content_bottom_menu_system">体系</string>
     <string name="main_content_bottom_menu_mine">我的</string>
     <string name="main_content_bottom_menu_navigator">导航</string>
+    <string name="main_content_press_back_again_to_exit">再按一次返回键退出应用</string>
     <!--endregion -->
 
     <string name="main_title_official_accounts">公众号</string>

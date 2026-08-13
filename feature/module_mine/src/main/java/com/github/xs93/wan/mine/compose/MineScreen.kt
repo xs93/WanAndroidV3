@@ -16,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.wan.router.AppRoute
+import com.github.xs93.wan.router.LocalAppNavigator
+import com.github.xs93.wan.router.LocalMainTabsState
 
 /**
  * 我的页 Compose 版(骨架, 业务待实现)。当前保留音乐播放测试的播放/暂停按钮。
@@ -27,6 +30,10 @@ fun MineScreen(
     onPlay: () -> Unit = {},
     onPause: () -> Unit = {},
 ) {
+
+    val currentTab = LocalMainTabsState.current
+    val appNavigator = LocalAppNavigator.current
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -43,7 +50,10 @@ fun MineScreen(
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Button(onClick = onPlay) { Text("播放") }
+                Button(onClick = {
+                    currentTab.currentTab = 2
+                    appNavigator.appNavigateTo(AppRoute.MainRoute)
+                }) { Text("播放") }
                 OutlinedButton(onClick = onPause) { Text("暂停") }
             }
         }
