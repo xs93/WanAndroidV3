@@ -7,8 +7,6 @@ import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ViewModelComponent
-import dagger.hilt.android.scopes.ViewModelScoped
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -16,15 +14,20 @@ import javax.inject.Singleton
  * @author XuShuai
  * @version v1.0
  * @date 2026/8/12
- * @description 导航相关依赖注入, 向业务模块暴露 AppNavigator ,生命周期在ViewModel中单例
+ * @description 导航相关依赖注入
+ *
+ * 必须是应用级单例: 返回栈 attach 在宿主组合上, 深链/推送等应用级入口与业务模块
+ * ViewModel 注入的必须是同一实例; 若用 ViewModelScoped, 每个 ViewModel 各拿一份
+ * 空栈新实例, 导航会静默失效
  */
 @Module
-@InstallIn(ViewModelComponent::class)
+@InstallIn(SingletonComponent::class)
 object NavigationModule {
+
     /**
      * 绑定应用级导航器
      */
-    @ViewModelScoped
+    @Singleton
     @Provides
     fun provideAppNavigator(): AppNavigator {
         return AppNavigator()

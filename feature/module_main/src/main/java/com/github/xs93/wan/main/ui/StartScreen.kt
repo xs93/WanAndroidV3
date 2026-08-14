@@ -54,11 +54,14 @@ fun StartScreen(splashDismissed: Boolean, toMain: (selectedTabIndex: Int) -> Uni
         }
     }
     var countdownTime by remember { mutableIntStateOf(5) }
-    // 数字缩放动画：每次倒计时数字变化时，从大缩放到正常大小，同时从透明渐变到不透明
+    // 数字缩放动画：每次倒计时数字变化时，从大缩放到正常大小，同时从透明渐变到不透明。
+    // 与倒计时一样等待系统 SplashScreen 退出: 否则首个数字的动画会在 Splash 遮挡期间播完,
+    // Splash 退出时 5 的 alpha 已淡出为 0, 表现为 5 不显示
     val numberScale = remember { Animatable(3f) }
     val numberAlpha = remember { Animatable(1f) }
-    LaunchedEffect(countdownTime) {
-        numberScale.snapTo(1.8f)
+    LaunchedEffect(countdownTime, splashDismissed) {
+        if (!splashDismissed) return@LaunchedEffect
+        numberScale.snapTo(3f)
         numberAlpha.snapTo(1f)
         launch { numberScale.animateTo(1f, tween(1000)) }
         launch { numberAlpha.animateTo(0f, tween(1000, delayMillis = 500)) }
@@ -66,11 +69,12 @@ fun StartScreen(splashDismissed: Boolean, toMain: (selectedTabIndex: Int) -> Uni
     // 等待系统 SplashScreen 退出后再开始倒计时，避免倒计时在 Splash 显示期间提前进行
     LaunchedEffect(splashDismissed) {
         if (!splashDismissed) return@LaunchedEffect
-        while (countdownTime > 0) {
+        while (countdownTime >= 1) {
             delay(1000.milliseconds)
             countdownTime--
         }
-        toMain.invoke(0)
+        delay(1000.milliseconds)
+        toMain.invoke(1)
     }
     Box(
         Modifier
