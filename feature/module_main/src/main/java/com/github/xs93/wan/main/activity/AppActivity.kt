@@ -44,7 +44,8 @@ class AppActivity : ComponentActivity() {
                 AppNavHost(
                     splashDismissed = !keepOnScreenCondition,
                     entryInstallers = navViewModel.entryInstallers,
-                    appNavigator = navViewModel.appNavigator
+                    appNavigator = navViewModel.appNavigator,
+                    tabNavigator = navViewModel.tabNavigator
                 )
             }
         }

@@ -30,6 +30,10 @@ class AppNavigator {
         _backstackNavigators.remove(stackId)
     }
 
+    fun isAttached(stackId: String): Boolean {
+        return _backstackNavigators.containsKey(stackId)
+    }
+
     fun getNavigator(stackId: String): BackstackNavigator {
         return checkNotNull(_backstackNavigators[stackId]) { "$stackId Navigator has not been attached!" }
     }
@@ -40,6 +44,10 @@ class AppNavigator {
 
     fun detachAppNavigator() {
         detach(APP_STACK_ID)
+    }
+
+    fun isAppStackAttached(): Boolean {
+        return isAttached(APP_STACK_ID)
     }
 
     fun getAppNavigator(): BackstackNavigator {

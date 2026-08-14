@@ -5,11 +5,17 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 
 /**
+ * 标记接口: 栈中最多保留一个实例的路由 (如主页)。
+ * 重复导航时回到已存在的实例 (弹出其上页面), 而非新建入栈, 保证界面身份唯一
+ */
+interface SingleTopRoute : NavKey
+
+/**
  * @author XuShuai
  * @version v1.0
  * @date 2026/8/13 18:11
- * @description
- * 
+ * @description 返回栈导航器
+ *
  */
 @Stable
 class BackstackNavigator(
@@ -23,17 +29,17 @@ class BackstackNavigator(
     val backstackList: List<NavKey> get() = navBackStack
 
     /**
-     * 导航到指定路由
+     * 导航到指定路由。
+     * 单例路由 ([SingleTopRoute] 显式标记, 或以 data object 实现而天然单例) 已在栈中时,
+     * 回到已存在的实例 (弹出其上页面), 保证栈中不会出现两个相同的 data object 路由
      */
     fun navigateTo(targetRoute: NavKey) {
         val currentRoute = navBackStack.lastOrNull()
         if (currentRoute == targetRoute) return
-        if (targetRoute.isSingleRoute()) {
-            if (navBackStack.contains(targetRoute)) {
-                popTo(targetRoute)
-            } else {
-                navBackStack.add(targetRoute)
-            }
+        if ((targetRoute is SingleTopRoute || targetRoute.isDataObjectRoute()) &&
+            navBackStack.contains(targetRoute)
+        ) {
+            popTo(targetRoute)
         } else {
             navBackStack.add(targetRoute)
         }
@@ -64,11 +70,18 @@ class BackstackNavigator(
     }
 }
 
-private fun NavKey.isSingleRoute(): Boolean {
-    return try {
-        val field = this.javaClass.getDeclaredField("INSTANCE")
-        field.get(null) == null
-    } catch (e: Exception) {
-        false
+/**
+ * data object 判定兜底: Kotlin object/data object 编译后带有静态 INSTANCE 字段且非空。
+ * 结果按 Class 缓存, 避免每次导航都反射
+ */
+private val dataObjectRouteCache = mutableMapOf<Class<*>, Boolean>()
+
+private fun NavKey.isDataObjectRoute(): Boolean {
+    return dataObjectRouteCache.getOrPut(javaClass) {
+        try {
+            javaClass.getDeclaredField("INSTANCE").get(null) != null
+        } catch (e: Exception) {
+            false
+        }
     }
 }

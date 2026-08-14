@@ -12,12 +12,12 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.wan.main.navigation.TabNavigatorImpl
 import com.github.xs93.wan.router.AppNavigator
 import com.github.xs93.wan.router.AppRoute
 import com.github.xs93.wan.router.EntryProviderInstaller
 import com.github.xs93.wan.router.LocalAppNavigator
-import com.github.xs93.wan.router.LocalMainTabsState
-import com.github.xs93.wan.router.MainTabState
+import com.github.xs93.wan.router.LocalTabNavigator
 
 /**
  * @author XuShuai
@@ -33,6 +33,7 @@ fun AppNavHost(
     splashDismissed: Boolean = true,
     entryInstallers: Set<EntryProviderInstaller> = emptySet(),
     appNavigator: AppNavigator = remember { AppNavigator() },
+    tabNavigator: TabNavigatorImpl = remember { TabNavigatorImpl() },
 ) {
 
     val backStack = rememberNavBackStack(AppRoute.StartRoute)
@@ -49,11 +50,9 @@ fun AppNavHost(
         }
     }
 
-    val mainTabState = remember { MainTabState(0) }
-
     CompositionLocalProvider(
         LocalAppNavigator provides appNavigator,
-        LocalMainTabsState provides mainTabState
+        LocalTabNavigator provides tabNavigator
     ) {
         NavDisplay(
             backStack = backStack,
@@ -64,7 +63,7 @@ fun AppNavHost(
                     }
                 }
                 entry<AppRoute.MainRoute> {
-                    MainScreen(tabEntryProvider)
+                    MainScreen(tabEntryProvider, tabNavigator)
                 }
                 // 业务模块路由一并注册进 NavDisplay, 支持跨模块页面跳转
                 entryInstallers.forEach { installer -> installer() }

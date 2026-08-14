@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -53,9 +52,8 @@ import com.github.xs93.compose.theme.AppThemePreviewWrapper
 import com.github.xs93.compose.theme.mainTabNormalColor
 import com.github.xs93.core.toast.ToastUtils
 import com.github.xs93.wan.main.R
+import com.github.xs93.wan.main.navigation.TabNavigatorImpl
 import com.github.xs93.wan.router.AppRoute
-import com.github.xs93.wan.router.LocalMainTabsState
-import com.github.xs93.wan.router.MainTabState
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
@@ -110,32 +108,38 @@ private val TabIconSize: Dp = 24.dp
 private const val BACK_EXIT_INTERVAL_MS = 2000L
 
 @Composable
-fun MainScreen(tabEntryProvider: (NavKey) -> NavEntry<NavKey> = { key -> NavEntry(key) {} }) {
+fun MainScreen(
+    tabEntryProvider: (NavKey) -> NavEntry<NavKey> = { key -> NavEntry(key) {} },
+    tabNavigator: TabNavigatorImpl,
+) {
     val activity = LocalActivity.current
     var lastBackClick by remember { mutableLongStateOf(0) }
     val pressBackAgainTip = stringResource(R.string.main_content_press_back_again_to_exit)
 
-    val mainTabState = LocalMainTabsState.current
-    val currentTab = mainTabState.currentTab.coerceIn(bottomTabs.indices)
-    val pagerState = rememberPagerState(initialPage = currentTab) {
+    // 起始页优先取缓冲的切 Tab 意图 (如冷启动深链), 否则取当前停留 Tab。
+    // StateFlow.value 读取不产生快照订阅, 不会引起 MainScreen 重组
+    val pagerState = rememberPagerState(
+        initialPage = tabNavigator.initialTab.coerceIn(bottomTabs.indices)
+    ) {
         bottomTabs.size
     }
     val coroutineScope = rememberCoroutineScope()
 
-    // 外部修改 MainTabState (如启动页指定 Tab) 时驱动 Pager 切换
-    LaunchedEffect(currentTab) {
-        if (currentTab != pagerState.currentPage) {
-            pagerState.scrollToPage(currentTab)
+    // 消费外部切 Tab 请求 (深链/推送/业务模块): 命令流单向驱动 Pager, 消费后意图即被清除
+    LaunchedEffect(pagerState, tabNavigator) {
+        tabNavigator.pendingRequests().collect { tab ->
+            val target = tab.coerceIn(bottomTabs.indices)
+            if (target != pagerState.currentPage) {
+                pagerState.scrollToPage(target)
+            }
         }
     }
 
-    // Pager 滑动/点击切换并停稳后回写 MainTabState, 与 LocalMainTabsState 保持双向同步;
+    // Pager 滑动/点击切换并停稳后向外汇报当前 Tab;
     // 用 settledPage 而非 currentPage, 避免拖拽中途对外抖动 Tab 状态
-    LaunchedEffect(pagerState) {
+    LaunchedEffect(pagerState, tabNavigator) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
-            if (mainTabState.currentTab != page) {
-                mainTabState.currentTab = page
-            }
+            tabNavigator.reportSettled(page)
         }
     }
 
@@ -237,8 +241,5 @@ fun MainScreen(tabEntryProvider: (NavKey) -> NavEntry<NavKey> = { key -> NavEntr
 @Composable
 @PreviewWrapper(wrapper = AppThemePreviewWrapper::class)
 fun MainScreenPreview() {
-    // 预览环境没有宿主提供 MainTabsState, 此处补一个默认值, 避免 LocalMainTabsState 默认 factory 抛错
-    CompositionLocalProvider(LocalMainTabsState provides remember { MainTabState(0) }) {
-        MainScreen()
-    }
+    MainScreen(tabNavigator = TabNavigatorImpl())
 }

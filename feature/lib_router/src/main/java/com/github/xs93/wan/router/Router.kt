@@ -27,10 +27,10 @@ sealed interface AppRoute : NavKey {
     data object StartRoute : AppRoute
 
     /**
-     * 首页路由
+     * 首页路由。单例界面: 重复导航 (如深链/推送直达) 时复用栈中实例, 不新建
      */
     @Serializable
-    data object MainRoute : AppRoute
+    data object MainRoute : AppRoute, SingleTopRoute
 
     /**
      * 首页Tab Route

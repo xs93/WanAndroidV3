@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.github.xs93.compose.theme.AppTheme
 import com.github.xs93.wan.router.AppRoute
 import com.github.xs93.wan.router.LocalAppNavigator
-import com.github.xs93.wan.router.LocalMainTabsState
+import com.github.xs93.wan.router.LocalTabNavigator
 
 /**
  * 我的页 Compose 版(骨架, 业务待实现)。当前保留音乐播放测试的播放/暂停按钮。
@@ -31,7 +31,7 @@ fun MineScreen(
     onPause: () -> Unit = {},
 ) {
 
-    val currentTab = LocalMainTabsState.current
+    val tabNavigator = LocalTabNavigator.current
     val appNavigator = LocalAppNavigator.current
 
     Box(
@@ -51,7 +51,8 @@ fun MineScreen(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button(onClick = {
-                    currentTab.currentTab = 2
+                    // 先写意图再导航: MainRoute 是单例路由, 已在栈中则复用不新建
+                    tabNavigator.requestTab(2)
                     appNavigator.appNavigateTo(AppRoute.MainRoute)
                 }) { Text("播放") }
                 OutlinedButton(onClick = onPause) { Text("暂停") }
