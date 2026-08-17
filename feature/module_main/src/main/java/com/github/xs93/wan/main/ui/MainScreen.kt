@@ -6,6 +6,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -189,6 +190,8 @@ fun MainScreen(
                             .selectable(
                                 selected = selected,
                                 role = Role.Tab,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
                                 onClick = {
                                     coroutineScope.launch {
                                         if ((pagerState.currentPage - index).absoluteValue > 1) {
