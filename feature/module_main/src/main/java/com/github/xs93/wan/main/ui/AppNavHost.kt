@@ -1,5 +1,8 @@
 package com.github.xs93.wan.main.ui
 
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -80,6 +83,15 @@ fun AppNavHostContent(
     ) {
         NavDisplay(
             backStack = backStack,
+            transitionSpec = {
+                slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
+            },
+            popTransitionSpec = {
+                slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
+            },
+            predictivePopTransitionSpec = {
+                slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
+            },
             entryProvider = entryProvider {
                 entry<AppRoute.StartRoute> {
                     StartScreen(splashDismissed = splashDismissed) { selectedTabIndex ->
