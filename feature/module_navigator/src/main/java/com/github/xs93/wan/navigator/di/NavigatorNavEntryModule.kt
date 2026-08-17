@@ -2,7 +2,8 @@ package com.github.xs93.wan.navigator.di
 
 import com.github.xs93.wan.navigator.compose.NavigatorScreen
 import com.github.xs93.wan.router.AppRoute
-import com.github.xs93.wan.router.EntryProviderInstaller
+import com.github.xs93.wan.router.di.EntryProviderBuilder
+import com.github.xs93.wan.router.di.MainTab
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,9 +23,10 @@ object NavigatorNavEntryModule {
     /**
      * 注册导航 Tab 的路由 Entry
      */
+    @MainTab
     @Provides
     @IntoSet
-    fun provideNavigatorTabEntry(): EntryProviderInstaller = {
+    fun provideNavigatorTabEntryBuilder(): EntryProviderBuilder = {
         entry<AppRoute.MainTabRoute.NavigatorTabRoute> {
             NavigatorScreen()
         }

@@ -17,8 +17,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.xs93.compose.theme.AppTheme
 import com.github.xs93.wan.router.AppRoute
-import com.github.xs93.wan.router.LocalAppNavigator
 import com.github.xs93.wan.router.LocalTabNavigator
+import com.github.xs93.wan.router.nav.LocalAppNavigator
 
 /**
  * 我的页 Compose 版(骨架, 业务待实现)。当前保留音乐播放测试的播放/暂停按钮。

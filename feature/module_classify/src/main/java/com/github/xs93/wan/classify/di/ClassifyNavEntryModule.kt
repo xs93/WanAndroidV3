@@ -2,7 +2,8 @@ package com.github.xs93.wan.classify.di
 
 import com.github.xs93.wan.classify.compose.ClassifyScreen
 import com.github.xs93.wan.router.AppRoute
-import com.github.xs93.wan.router.EntryProviderInstaller
+import com.github.xs93.wan.router.di.EntryProviderBuilder
+import com.github.xs93.wan.router.di.MainTab
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,9 +23,10 @@ object ClassifyNavEntryModule {
     /**
      * 注册分类 Tab 的路由 Entry
      */
+    @MainTab
     @Provides
     @IntoSet
-    fun provideClassifyTabEntry(): EntryProviderInstaller = {
+    fun provideClassifyTabEntryBuilder(): EntryProviderBuilder = {
         entry<AppRoute.MainTabRoute.ClassifyTabRoute> {
             ClassifyScreen()
         }

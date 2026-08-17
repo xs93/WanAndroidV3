@@ -15,20 +15,18 @@ import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import com.github.xs93.compose.theme.AppTheme
 import com.github.xs93.wan.main.navigation.TabNavigatorImpl
 import com.github.xs93.wan.main.viewmodel.AppViewModel
-import com.github.xs93.wan.router.AppNavigator
 import com.github.xs93.wan.router.AppRoute
-import com.github.xs93.wan.router.EntryProviderInstaller
-import com.github.xs93.wan.router.LocalAppNavigator
 import com.github.xs93.wan.router.LocalTabNavigator
+import com.github.xs93.wan.router.di.EntryProviderBuilder
 import com.github.xs93.wan.router.handleMainTabDeepLink
+import com.github.xs93.wan.router.nav.AppNavigator
+import com.github.xs93.wan.router.nav.LocalAppNavigator
 
 /**
  * @author XuShuai
  * @version v1.0
  * @date 2026/8/11 14:26
  * @description 应用导航宿主, 业务模块的路由 Entry 通过 Hilt 注入聚合, 宿主仅依赖 router 模块的路由定义;
- * 导航能力通过 [com.github.xs93.wan.main.di.NavigationModule] (Hilt 单例) 与 [LocalAppNavigator] 暴露给业务模块
- *
  */
 
 /**
@@ -41,10 +39,11 @@ fun AppNavHost(
     viewModel: AppViewModel = hiltViewModel(),
 ) {
     AppNavHostContent(
-        splashDismissed = splashDismissed,
-        entryInstallers = viewModel.entryInstallers,
         appNavigator = viewModel.appNavigator,
-        tabNavigator = viewModel.tabNavigator
+        tabNavigator = viewModel.tabNavigator,
+        splashDismissed = splashDismissed,
+        mainTabEntryProviderBuilder = viewModel.mainTabEntryBuilder,
+        screenEntryProviderBuilders = viewModel.screenEntryBuilders
     )
 }
 
@@ -57,7 +56,8 @@ fun AppNavHostContent(
     appNavigator: AppNavigator,
     tabNavigator: TabNavigatorImpl,
     splashDismissed: Boolean = true,
-    entryInstallers: Set<EntryProviderInstaller> = emptySet(),
+    mainTabEntryProviderBuilder: Set<EntryProviderBuilder> = emptySet(),
+    screenEntryProviderBuilders: Set<EntryProviderBuilder> = emptySet(),
 ) {
 
     val backStack = rememberNavBackStack(AppRoute.StartRoute)
@@ -68,9 +68,9 @@ fun AppNavHostContent(
     }
 
     // 业务模块贡献的 Tab Entry 聚合为内容 Provider, 供 MainScreen 的 Pager 解析各 Tab 页面
-    val tabEntryProvider = remember(entryInstallers) {
+    val tabEntryProvider = remember(mainTabEntryProviderBuilder) {
         entryProvider(fallback = { key -> NavEntry(key) {} }) {
-            entryInstallers.forEach { installer -> installer() }
+            mainTabEntryProviderBuilder.forEach { builder -> builder() }
         }
     }
 
@@ -91,7 +91,7 @@ fun AppNavHostContent(
                     MainScreen(tabEntryProvider, tabNavigator)
                 }
                 // 业务模块路由一并注册进 NavDisplay, 支持跨模块页面跳转
-                entryInstallers.forEach { installer -> installer() }
+                screenEntryProviderBuilders.forEach { builder -> builder() }
             })
     }
 }

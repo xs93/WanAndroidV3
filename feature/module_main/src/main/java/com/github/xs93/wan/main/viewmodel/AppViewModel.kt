@@ -2,8 +2,9 @@ package com.github.xs93.wan.main.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.github.xs93.wan.main.navigation.TabNavigatorImpl
-import com.github.xs93.wan.router.AppNavigator
-import com.github.xs93.wan.router.EntryProviderInstaller
+import com.github.xs93.wan.router.di.EntryProviderBuilder
+import com.github.xs93.wan.router.di.MainTab
+import com.github.xs93.wan.router.nav.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -15,7 +16,9 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class AppViewModel @Inject constructor(
-    val entryInstallers: Set<@JvmSuppressWildcards EntryProviderInstaller>,
+    @MainTab
+    val mainTabEntryBuilder: Set<@JvmSuppressWildcards EntryProviderBuilder>,
+    val screenEntryBuilders: Set<@JvmSuppressWildcards EntryProviderBuilder>,
     val appNavigator: AppNavigator,
     val tabNavigator: TabNavigatorImpl,
 ) : ViewModel()

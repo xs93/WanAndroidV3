@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,10 +38,12 @@ class TabNavigatorImpl @Inject constructor() : TabNavigator {
 
     /**
      * 宿主首次组合时的起始页: 优先取未消费的缓冲意图, 否则取当前停留 Tab。
-     * 供 rememberPagerState(initialPage) 使用, 避免先显示默认 Tab 再跳动
+     * 供 rememberPagerState(initialPage) 使用, 避免先显示默认 Tab 再跳动。
+     * 读取即消费缓冲 (getAndUpdate 置空), 起始页已由 Pager 初始化承担,
+     * 无需再经 [pendingRequests] 二次发射
      */
     val initialTab: Int
-        get() = pendingTab.value ?: _currentTab.value
+        get() = pendingTab.getAndUpdate { null } ?: _currentTab.value
 
     override fun requestTab(index: Int) {
         pendingTab.value = index

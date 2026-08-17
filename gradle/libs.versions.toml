@@ -129,6 +129,8 @@ androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-
 #google dagger hilt(https://github.com/google/dagger/releases)
 androidx-hilt = { module = "com.google.dagger:hilt-android", version.ref = "androidxHilt" }
 androidx-hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "androidxHilt" }
+#javax.inject 注解 (供 lib_router 定义自定义 @Qualifier, 避免 @Named 字符串魔法值)
+javax-inject = { module = "javax.inject:javax.inject", version = "1" }
 
 
 #Koin(https://insert-koin.io/)

@@ -2,7 +2,8 @@ package com.github.xs93.wan.mine.di
 
 import com.github.xs93.wan.mine.compose.MineScreen
 import com.github.xs93.wan.router.AppRoute
-import com.github.xs93.wan.router.EntryProviderInstaller
+import com.github.xs93.wan.router.di.EntryProviderBuilder
+import com.github.xs93.wan.router.di.MainTab
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,9 +23,10 @@ object MineNavEntryModule {
     /**
      * 注册我的 Tab 的路由 Entry
      */
+    @MainTab
     @Provides
     @IntoSet
-    fun provideMineTabEntry(): EntryProviderInstaller = {
+    fun provideMineTabEntryBuilder(): EntryProviderBuilder = {
         entry<AppRoute.MainTabRoute.MineTabRoute> {
             MineScreen()
         }

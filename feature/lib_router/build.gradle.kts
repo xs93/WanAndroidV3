@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.google.ksp)
+    alias(libs.plugins.google.hilt)
 }
 
 android {
@@ -33,6 +35,13 @@ dependencies {
     implementation(libs.androidx.core.kts)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.therouter.router)
+
+    implementation(libs.androidx.hilt)
+    ksp(libs.androidx.hilt.compiler)
+
+
+
     api(libs.androidx.navigation3.runtime)
     api(libs.androidx.navigation3.ui)
+    testImplementation(libs.junit)
 }

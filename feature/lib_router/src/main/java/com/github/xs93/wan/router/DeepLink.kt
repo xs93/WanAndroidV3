@@ -1,5 +1,7 @@
 package com.github.xs93.wan.router
 
+import com.github.xs93.wan.router.nav.AppNavigator
+
 /**
  * @author XuShuai
  * @version v1.0
