@@ -93,10 +93,11 @@ fun WrapContentTabRow(
     }
     WrapContentTabRowImpl(
         tabCount = tabCount,
-        // 以 lambda 形式延迟读取: 滑动偏移在指示器的 layout 阶段读取,
-        // 组合阶段只订阅 currentPage(页码变化才重组), 滑动过程零重组
+        // 以 lambda 形式延迟读取: 滑动偏移在指示器的 layout 阶段读取, 滑动过程零重组;
+        // selectedIndex 用 targetPage(目标页)而非 currentPage, 跨页动画时不经过中间页,
+        // 避免点击不相邻 Tab 时中间 Tab 出现「选中又立即取消」的闪烁
         position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
-        selectedIndex = pagerState.currentPage,
+        selectedIndex = pagerState.targetPage,
         onTabClick = handleTabClick,
         tabSpacing = tabSpacing,
         modifier = modifier,
