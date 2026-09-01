@@ -1,6 +1,5 @@
 package com.github.xs93.wan.main.ui
 
-import android.app.Activity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -21,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.github.xs93.compose.theme.AppThemePreviewWrapper
+import com.github.xs93.core.ktx.findActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -42,9 +43,10 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun StartScreen(splashDismissed: Boolean, toMain: (selectedTabIndex: Int) -> Unit) {
+    val context = LocalContext.current
     val view = LocalView.current
     DisposableEffect(Unit) {
-        val window = (view.context as Activity).window
+        val window = context.findActivity().window
         val controller = WindowCompat.getInsetsController(window, view)
         controller.isAppearanceLightStatusBars = false
         controller.isAppearanceLightNavigationBars = false

@@ -22,6 +22,6 @@ import com.github.xs93.wan.router.nav.AppNavigator
 fun handleMainTabDeepLink(appNavigator: AppNavigator, tabNavigator: TabNavigator, tabIndex: Int) {
     tabNavigator.requestTab(tabIndex)
     if (appNavigator.isAppStackAttached()) {
-        appNavigator.appNavigateTo(AppRoute.MainRoute)
+        appNavigator.appClearAndNavigateTo(AppRoute.MainRoute)
     }
 }

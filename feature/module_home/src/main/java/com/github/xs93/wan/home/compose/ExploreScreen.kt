@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.xs93.wan.common.compose.WanBanner
 import com.github.xs93.wan.home.viewmodel.ExploreUiAction
 import com.github.xs93.wan.home.viewmodel.ExploreViewModel
@@ -16,35 +17,6 @@ import com.github.xs93.wan.model.event.CollectEvent
  * @author XuShuai
  */
 @Composable
-fun ExploreScreen(viewModel: ExploreViewModel = hiltViewModel()) {
-    val context = LocalContext.current
-    val state by viewModel.uiStateFlow.collectAsStateWithLifecycle()
+fun ExploreScreen() {
 
-    ArticleListPage(
-        viewModel = viewModel,
-        pageStatus = state.pageStatus,
-        listState = state.articlesListState,
-        onInit = { viewModel.uiAction.send(ExploreUiAction.InitPageData) },
-        onRefresh = { viewModel.uiAction.send(ExploreUiAction.RequestArticleData(true)) },
-        onLoadMore = { viewModel.uiAction.send(ExploreUiAction.RequestArticleData(false)) },
-        onArticleClick = { openArticle(context, it.link) },
-        onCollectClick = {
-            viewModel.uiAction.send(
-                ExploreUiAction.CollectArticle(
-                    CollectEvent(
-                        it.id,
-                        !it.collect
-                    )
-                )
-            )
-        },
-        header = {
-            val banners = state.banners
-            if (banners.isNotEmpty()) {
-                item(key = "__banner__") {
-                    WanBanner(banners = banners, onClick = { openArticle(context, it.url) })
-                }
-            }
-        },
-    )
 }

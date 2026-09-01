@@ -23,7 +23,8 @@
             android:name=".activity.AppActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/AppTheme.Starting">
+            android:theme="@style/AppTheme.Starting"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -13,6 +13,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 
 /**
@@ -98,15 +99,13 @@ inline fun <reified T : Activity> Context.startActivitySafe(
     }
 }
 
-fun Context.findActivity(): Activity? {
+fun Context.findActivity(): Activity {
     var context = this
     while (context is ContextWrapper) {
-        if (context is Activity) {
-            return context
-        }
+        if (context is Activity) return context
         context = context.baseContext
     }
-    return null
+    throw IllegalStateException("Permissions should be called in the context of an activity")
 }
 
 
@@ -193,12 +192,8 @@ fun Context.isInstall(packageName: String): Boolean {
 }
 
 fun Context.copy(content: String, label: String = "label"): Boolean {
-    return try {
-        val cm: ClipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clipData = ClipData.newPlainText(label, content)
-        cm.setPrimaryClip(clipData)
-        true
-    } catch (e: Exception) {
-        false
-    }
+    val cm = ContextCompat.getSystemService(this, ClipboardManager::class.java) ?: return false
+    val clipData = ClipData.newPlainText(label, content)
+    cm.setPrimaryClip(clipData)
+    return true
 }

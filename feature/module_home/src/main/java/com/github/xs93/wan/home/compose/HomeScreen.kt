@@ -1,14 +1,24 @@
 package com.github.xs93.wan.home.compose
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.compose.theme.mainTabNormalColor
+import com.github.xs93.compose.widget.WrapContentTabRow
+import com.github.xs93.compose.widget.WrapContentTabRowDefaults
 import com.github.xs93.wan.home.R
 
 /**
@@ -16,44 +26,53 @@ import com.github.xs93.wan.home.R
  *
  * @author XuShuai
  */
-@Composable
-fun HomeScreen() {
-    val tabs = homeTabs
-    val pagerState = rememberPagerState(pageCount = { tabs.size })
-    val scope = rememberCoroutineScope()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-    ) {
-//        TabRow(selectedTabIndex = pagerState.currentPage) {
-//            tabs.forEachIndexed { index, titleResId ->
-//                Tab(
-//                    selected = pagerState.currentPage == index,
-//                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-//                    text = { Text(text = stringResource(titleResId)) }
-//                )
-//            }
-//        }
-//        HorizontalPager(
-//            state = pagerState,
-//            modifier = Modifier.fillMaxSize()
-//        ) { page ->
-//            when (tabs[page]) {
-//                R.string.home_tab_square -> SquareScreen()
-//                R.string.home_tab_answer -> AnswerScreen()
-//                else -> ExploreScreen()
-//            }
-//        }
-    }
-}
 
 private val homeTabs = listOf(
     R.string.home_tab_explore,
     R.string.home_tab_square,
     R.string.home_tab_answer,
 )
+
+@Composable
+fun HomeScreen() {
+    val tabs = homeTabs
+    val pagerState = rememberPagerState(pageCount = { tabs.size })
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+    ) {
+        WrapContentTabRow(
+            pagerState = pagerState,
+            modifier = Modifier.height(42.dp)
+        ) { index, selected, onClick ->
+            WrapContentTabRowDefaults.Tab(
+                selected = selected,
+                onClick = onClick,
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                unselectedContentColor = mainTabNormalColor
+            ) {
+                Text(
+                    stringResource(tabs[index]),
+                    fontSize = 14.sp,
+                    color = it,
+                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium
+                )
+            }
+        }
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
+            when (tabs[page]) {
+                R.string.home_tab_square -> ExploreScreen()
+                R.string.home_tab_answer -> ExploreScreen()
+                else -> ExploreScreen()
+            }
+        }
+    }
+}
+
 
 @Preview
 @Composable
