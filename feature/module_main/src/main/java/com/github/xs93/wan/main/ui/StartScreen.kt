@@ -42,7 +42,7 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 
 @Composable
-fun StartScreen(splashDismissed: Boolean, toMain: (selectedTabIndex: Int) -> Unit) {
+fun StartScreen(splashDismissed: Boolean, onStartFinished: () -> Unit) {
     val context = LocalContext.current
     val view = LocalView.current
     DisposableEffect(Unit) {
@@ -76,7 +76,7 @@ fun StartScreen(splashDismissed: Boolean, toMain: (selectedTabIndex: Int) -> Uni
             countdownTime--
         }
         delay(1000.milliseconds)
-        toMain.invoke(1)
+        onStartFinished()
     }
     Box(
         Modifier

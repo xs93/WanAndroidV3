@@ -1,22 +1,30 @@
 package com.github.xs93.wan.home.compose
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.xs93.compose.theme.AppTheme
-import com.github.xs93.compose.theme.mainTabNormalColor
 import com.github.xs93.compose.widget.WrapContentTabRow
 import com.github.xs93.compose.widget.WrapContentTabRowDefaults
 import com.github.xs93.wan.home.R
@@ -34,29 +42,47 @@ private val homeTabs = listOf(
 )
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onMenuClick: () -> Unit = {}) {
     val tabs = homeTabs
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding()
     ) {
-        WrapContentTabRow(
-            pagerState = pagerState,
-            modifier = Modifier.height(42.dp)
-        ) { index, selected, onClick ->
-            WrapContentTabRowDefaults.Tab(
-                selected = selected,
-                onClick = onClick,
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                unselectedContentColor = mainTabNormalColor
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .height(42.dp)
+        ) {
+            WrapContentTabRow(
+                pagerState = pagerState,
+                modifier = Modifier.fillMaxSize()
+            ) { index, selected, onClick ->
+                WrapContentTabRowDefaults.Tab(
+                    selected = selected,
+                    onClick = onClick,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                ) {
+                    Text(
+                        stringResource(tabs[index]),
+                        fontSize = 14.sp,
+                        color = it,
+                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium
+                    )
+                }
+            }
+            IconButton(
+                onClick = onMenuClick,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 16.dp)
+                    .size(40.dp)
             ) {
-                Text(
-                    stringResource(tabs[index]),
-                    fontSize = 14.sp,
-                    color = it,
-                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium
+                Icon(
+                    painter = painterResource(R.drawable.home_ic_menu_24dp),
+                    contentDescription = stringResource(R.string.home_open_drawer),
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }

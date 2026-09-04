@@ -1,17 +1,17 @@
 package com.github.xs93.wan.main.viewmodel
 
-import androidx.lifecycle.viewModelScope
 import com.github.xs93.core.ktx.launcher
 import com.github.xs93.ui.base.viewmodel.BaseViewModel
 import com.github.xs93.ui.base.viewmodel.IUiAction
 import com.github.xs93.ui.base.viewmodel.IUiEvent
 import com.github.xs93.ui.base.viewmodel.mviActions
-import com.github.xs93.ui.base.viewmodel.mviEvents
 import com.github.xs93.wan.common.service.IMainService
 import com.github.xs93.wan.data.respotory.AccountRepository
+import com.github.xs93.wan.main.navigation.TabNavigatorImpl
+import com.github.xs93.wan.router.di.EntryProviderBuilder
+import com.github.xs93.wan.router.di.MainTab
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
@@ -40,36 +40,22 @@ sealed class MainAction : IUiAction {
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
-    mainService: IMainService
+    private val mainService: IMainService,
+    @MainTab
+    val mainTabEntryBuilders: Set<@JvmSuppressWildcards EntryProviderBuilder>,
+    val tabNavigator: TabNavigatorImpl,
 ) : BaseViewModel() {
 
-    private val mainEvents by mviEvents<MainEvent>()
-    val mainEventFlow = mainEvents.flow
-
-    init {
-        mainService.drawerOpEventFlow.onEach {
-            when (it.open) {
-                true -> openDrawer()
-                false -> closeDrawer()
-            }
-        }.launchIn(viewModelScope)
+    val mainEventFlow = mainService.drawerOpEventFlow.map {
+        if (it.open) MainEvent.OpenDrawerEvent else MainEvent.CloseDrawerEvent
     }
-
 
     val mainActions by mviActions<MainAction> {
         when (it) {
-            MainAction.OpenDrawerAction -> openDrawer()
-            MainAction.CloseDrawerAction -> closeDrawer()
+            MainAction.OpenDrawerAction -> mainService.openDrawer()
+            MainAction.CloseDrawerAction -> mainService.closeDrawer()
             MainAction.LogoutAction -> logout()
         }
-    }
-
-    private fun openDrawer() {
-        mainEvents.send(MainEvent.OpenDrawerEvent)
-    }
-
-    private fun closeDrawer() {
-        mainEvents.send(MainEvent.CloseDrawerEvent)
     }
 
     private fun logout() {

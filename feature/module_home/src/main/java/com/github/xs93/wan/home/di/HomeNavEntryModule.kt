@@ -1,5 +1,6 @@
 package com.github.xs93.wan.home.di
 
+import com.github.xs93.wan.common.service.IMainService
 import com.github.xs93.wan.home.compose.HomeScreen
 import com.github.xs93.wan.router.AppRoute
 import com.github.xs93.wan.router.di.EntryProviderBuilder
@@ -7,7 +8,7 @@ import com.github.xs93.wan.router.di.MainTab
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.components.ActivityRetainedComponent
 import dagger.multibindings.IntoSet
 
 /**
@@ -17,7 +18,7 @@ import dagger.multibindings.IntoSet
  * @description Home 模块路由 Entry 贡献
  */
 @Module
-@InstallIn(SingletonComponent::class)
+@InstallIn(ActivityRetainedComponent::class)
 object HomeNavEntryModule {
 
     /**
@@ -26,9 +27,9 @@ object HomeNavEntryModule {
     @MainTab
     @Provides
     @IntoSet
-    fun provideHomeTabEntryBuilder(): EntryProviderBuilder = {
+    fun provideHomeTabEntryBuilder(mainService: IMainService): EntryProviderBuilder = {
         entry<AppRoute.MainTabRoute.HomeTabRoute> {
-            HomeScreen()
+            HomeScreen(onMenuClick = mainService::openDrawer)
         }
     }
 }

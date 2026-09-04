@@ -9,19 +9,17 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.navigation3.runtime.NavEntry
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import com.github.xs93.compose.theme.AppTheme
-import com.github.xs93.wan.main.navigation.TabNavigatorImpl
 import com.github.xs93.wan.main.viewmodel.AppViewModel
 import com.github.xs93.wan.router.AppRoute
-import com.github.xs93.wan.router.LocalTabNavigator
 import com.github.xs93.wan.router.di.EntryProviderBuilder
-import com.github.xs93.wan.router.handleMainTabDeepLink
 import com.github.xs93.wan.router.nav.AppNavigator
 import com.github.xs93.wan.router.nav.LocalAppNavigator
 
@@ -33,7 +31,7 @@ import com.github.xs93.wan.router.nav.LocalAppNavigator
  */
 
 /**
- * 有状态的宿主入口: 依赖由 [AppViewModel] 装配 (默认 hiltViewModel(), 调用方零装配)。
+ * 有状态的宿主入口: App 级依赖由 [AppViewModel] 装配 (默认 hiltViewModel(), 调用方零装配)。
  * 预览/测试请使用不依赖 ViewModel 的 [AppNavHostContent]
  */
 @Composable
@@ -43,10 +41,8 @@ fun AppNavHost(
 ) {
     AppNavHostContent(
         appNavigator = viewModel.appNavigator,
-        tabNavigator = viewModel.tabNavigator,
         splashDismissed = splashDismissed,
-        mainTabEntryProviderBuilder = viewModel.mainTabEntryBuilder,
-        screenEntryProviderBuilders = viewModel.screenEntryBuilders
+        screenEntryProviderBuilders = viewModel.screenEntryBuilders,
     )
 }
 
@@ -57,9 +53,7 @@ fun AppNavHost(
 @Composable
 fun AppNavHostContent(
     appNavigator: AppNavigator,
-    tabNavigator: TabNavigatorImpl,
     splashDismissed: Boolean = true,
-    mainTabEntryProviderBuilder: Set<EntryProviderBuilder> = emptySet(),
     screenEntryProviderBuilders: Set<EntryProviderBuilder> = emptySet(),
 ) {
 
@@ -70,19 +64,13 @@ fun AppNavHostContent(
         onDispose { appNavigator.detachAppNavigator() }
     }
 
-    // 业务模块贡献的 Tab Entry 聚合为内容 Provider, 供 MainScreen 的 Pager 解析各 Tab 页面
-    val tabEntryProvider = remember(mainTabEntryProviderBuilder) {
-        entryProvider(fallback = { key -> NavEntry(key) {} }) {
-            mainTabEntryProviderBuilder.forEach { builder -> builder() }
-        }
-    }
-
-    CompositionLocalProvider(
-        LocalAppNavigator provides appNavigator,
-        LocalTabNavigator provides tabNavigator
-    ) {
+    CompositionLocalProvider(LocalAppNavigator provides appNavigator) {
         NavDisplay(
             backStack = backStack,
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
             transitionSpec = {
                 slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
             },
@@ -94,13 +82,12 @@ fun AppNavHostContent(
             },
             entryProvider = entryProvider {
                 entry<AppRoute.StartRoute> {
-                    StartScreen(splashDismissed = splashDismissed) { selectedTabIndex ->
-                        // 与深链/推送同一入口: 先写 Tab 意图再导航, 保证 MainScreen 首次组合即命中目标 Tab
-                        handleMainTabDeepLink(appNavigator, tabNavigator, selectedTabIndex)
+                    StartScreen(splashDismissed = splashDismissed) {
+                        appNavigator.appClearAndNavigateTo(AppRoute.MainRoute)
                     }
                 }
                 entry<AppRoute.MainRoute> {
-                    MainScreen(tabEntryProvider, tabNavigator)
+                    MainScreen()
                 }
                 // 业务模块路由一并注册进 NavDisplay, 支持跨模块页面跳转
                 screenEntryProviderBuilders.forEach { builder -> builder() }
@@ -116,7 +103,6 @@ fun AppNavHostPreview() {
         CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides dispatcherOwner) {
             AppNavHostContent(
                 appNavigator = remember { AppNavigator() },
-                tabNavigator = remember { TabNavigatorImpl() }
             )
         }
     }

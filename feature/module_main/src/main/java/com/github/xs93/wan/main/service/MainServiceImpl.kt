@@ -16,20 +16,18 @@ import javax.inject.Inject
  */
 class MainServiceImpl @Inject constructor() : IMainService {
 
-    private val _drawer = MutableSharedFlow<MainDrawerOpEvent>(
-        replay = 0,
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
-
     override val drawerOpEventFlow: SharedFlow<MainDrawerOpEvent>
-        get() = _drawer
+        field = MutableSharedFlow<MainDrawerOpEvent>(
+            replay = 0,
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST
+        )
 
     override fun openDrawer() {
-        _drawer.tryEmit(MainDrawerOpEvent(true))
+        drawerOpEventFlow.tryEmit(MainDrawerOpEvent(true))
     }
 
     override fun closeDrawer() {
-        _drawer.tryEmit(MainDrawerOpEvent(false))
+        drawerOpEventFlow.tryEmit(MainDrawerOpEvent(false))
     }
 }
