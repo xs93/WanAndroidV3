@@ -8,6 +8,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,8 +22,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -36,16 +35,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -71,15 +73,13 @@ import com.github.xs93.wan.router.LocalTabNavigator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 
 /**
  * @author XuShuai
  * @version v1.0
  * @date 2026/8/11 14:39
- * @description 首页, 底部导航栏基于 HorizontalPager 实现, 滑动/点击均可切换 Tab, 所有 Tab 页面常驻保活;
- * 各 Tab 页面内容通过 Navigation3 路由 Entry 解析, 由业务模块经 Hilt 注入, 本模块不直接依赖业务模块
+ * @description 首页, 底部导航栏使用常驻内容直接切换 Tab, 同一时刻仅放置当前页面;
+ * 各 Tab 页面内容通过 Navigation3 路由 Entry 解析并保持组合, 由业务模块经 Hilt 注入, 本模块不直接依赖业务模块
  *
  */
 
@@ -141,8 +141,8 @@ fun MainScreen(
     // initialTab 读取即消费缓冲请求，按导航器实例固定一次，避免重组重复读取。
     val initialTab = remember(tabNavigator) { tabNavigator.initialTab }
     val tabRequests = remember(tabNavigator) { tabNavigator.pendingRequests() }
-    val onTabSettled = remember(tabNavigator) {
-        { index: Int -> tabNavigator.reportSettled(index) }
+    val onTabSelected = remember(tabNavigator) {
+        { index: Int -> tabNavigator.reportSelected(index) }
     }
 
     CompositionLocalProvider(LocalTabNavigator provides tabNavigator) {
@@ -150,7 +150,7 @@ fun MainScreen(
             tabEntryProvider = tabEntryProvider,
             initialTab = initialTab,
             tabRequests = tabRequests,
-            onTabSettled = onTabSettled,
+            onTabSelected = onTabSelected,
             mainEventFlow = viewModel.mainEventFlow,
         )
     }
@@ -162,36 +162,34 @@ fun MainScreenContent(
     tabEntryProvider: (NavKey) -> NavEntry<NavKey> = { key -> NavEntry(key) {} },
     initialTab: Int = 0,
     tabRequests: Flow<Int> = emptyFlow(),
-    onTabSettled: (Int) -> Unit = {},
+    onTabSelected: (Int) -> Unit = {},
     mainEventFlow: Flow<MainEvent> = emptyFlow(),
 ) {
     val activity = LocalActivity.current
+    val focusManager = LocalFocusManager.current
     var lastBackClick by remember { mutableLongStateOf(0) }
     val pressBackAgainTip = stringResource(R.string.main_content_press_back_again_to_exit)
 
-    // 有状态入口已将缓冲意图固化为初始页，避免首帧显示默认页后再跳转。
-    val pagerState = rememberPagerState(
-        initialPage = initialTab.coerceIn(bottomTabs.indices)
-    ) {
-        bottomTabs.size
+    // 有状态入口已将缓冲意图固化为初始 Tab，避免首帧显示默认页后再跳转。
+    var selectedTab by rememberSaveable {
+        mutableIntStateOf(initialTab.coerceIn(bottomTabs.indices))
     }
-    val coroutineScope = rememberCoroutineScope()
+    val tabEntries = remember(tabEntryProvider) {
+        bottomTabs.map { tab -> tabEntryProvider(tab.route) }
+    }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
 
-    // 消费外部切 Tab 请求 (深链/推送/业务模块): 命令流单向驱动 Pager, 消费后意图即被清除
-    LaunchedEffect(pagerState, tabRequests) {
+    // 消费外部切 Tab 请求 (深链/推送/业务模块)，消费后意图即被清除。
+    LaunchedEffect(tabRequests) {
         tabRequests.collect { tab ->
-            val target = tab.coerceIn(bottomTabs.indices)
-            if (target != pagerState.currentPage) {
-                pagerState.scrollToPage(target)
-            }
+            selectedTab = tab.coerceIn(bottomTabs.indices)
         }
     }
 
-    // Pager 滑动/点击切换并停稳后向外汇报当前 Tab;
-    // 用 settledPage 而非 currentPage, 避免拖拽中途对外抖动 Tab 状态
-    LaunchedEffect(pagerState, onTabSettled) {
-        snapshotFlow { pagerState.settledPage }.collect(onTabSettled)
+    // 所有切换入口统一写入 selectedTab，并在选择变化后向外回写当前 Tab。
+    LaunchedEffect(selectedTab, onTabSelected, focusManager) {
+        focusManager.clearFocus(force = true)
+        onTabSelected(selectedTab)
     }
 
     LaunchedEffect(drawerState, mainEventFlow) {
@@ -206,8 +204,8 @@ fun MainScreenContent(
     // MainScreen 是 NavDisplay 的根路由, 返回键统一在此消费:
     // 非首页 Tab 先回到首页 Tab; 已在首页 Tab 时双击退出应用
     BackHandler(enabled = drawerState.isClosed) {
-        if (pagerState.currentPage != 0) {
-            coroutineScope.launch { pagerState.animateScrollToPage(0) }
+        if (selectedTab != 0) {
+            selectedTab = 0
         } else {
             val now = SystemClock.elapsedRealtime()
             if (now - lastBackClick > BACK_EXIT_INTERVAL_MS) {
@@ -255,7 +253,7 @@ fun MainScreenContent(
                 ) {
 
                     bottomTabs.forEachIndexed { index, tab ->
-                        val selected = index == pagerState.currentPage
+                        val selected = index == selectedTab
                         Column(
                             modifier = Modifier
                                 .weight(1f, fill = true)
@@ -265,15 +263,7 @@ fun MainScreenContent(
                                     role = Role.Tab,
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            if ((pagerState.currentPage - index).absoluteValue > 1) {
-                                                pagerState.scrollToPage(index)
-                                            } else {
-                                                pagerState.animateScrollToPage(index)
-                                            }
-                                        }
-                                    }),
+                                    onClick = { selectedTab = index }),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
@@ -302,19 +292,45 @@ fun MainScreenContent(
             val endPadding = contentPadding.calculateEndPadding(layoutDirection)
             val bottomPadding = contentPadding.calculateBottomPadding()
 
-            HorizontalPager(
-                pagerState,
+            PersistentTabContent(
+                entries = tabEntries,
+                selectedTab = selectedTab,
                 modifier = Modifier
                     .padding(start = startPadding, end = endPadding, bottom = bottomPadding)
                     .fillMaxSize(),
-                // 所有 Tab 页面常驻, 切换时不丢失列表滚动位置等页面状态
-                beyondViewportPageCount = bottomTabs.size - 1
-            ) { page ->
-                // 通过路由 Entry 解析 Tab 页面内容, 具体实现由各业务模块提供
-                val route = bottomTabs[page].route
-                val entry = remember(route, tabEntryProvider) { tabEntryProvider(route) }
-                entry.Content()
+            )
+        }
+    }
+}
+
+/**
+ * 四个 Tab 始终保持组合与测量，仅放置当前选中页面，避免切换时销毁页面状态。
+ */
+@Composable
+private fun PersistentTabContent(
+    entries: List<NavEntry<NavKey>>,
+    selectedTab: Int,
+    modifier: Modifier = Modifier,
+) {
+    require(entries.size == bottomTabs.size) { "Expected ${bottomTabs.size} tab entries" }
+    require(selectedTab in entries.indices) { "Selected tab index is out of bounds: $selectedTab" }
+
+    Layout(
+        modifier = modifier,
+        content = {
+            entries.forEachIndexed { index, entry ->
+                key(bottomTabs[index].route) {
+                    Box(Modifier.fillMaxSize()) {
+                        entry.Content()
+                    }
+                }
             }
+        },
+    ) { measurables, constraints ->
+        val placeables = measurables.map { measurable -> measurable.measure(constraints) }
+        val selectedPlaceable = placeables[selectedTab]
+        layout(selectedPlaceable.width, selectedPlaceable.height) {
+            selectedPlaceable.placeRelative(0, 0)
         }
     }
 }

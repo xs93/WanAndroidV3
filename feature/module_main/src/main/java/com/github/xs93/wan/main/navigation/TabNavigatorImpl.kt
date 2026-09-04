@@ -18,8 +18,8 @@ import javax.inject.Singleton
  * @description [TabNavigator] 的宿主侧实现, Hilt 单例。
  *
  * 两条流均为单向, 不构成回环:
- * - 命令流: 外部 -> [pendingTab] 缓冲 -> MainScreen 消费后驱动 Pager
- * - 状态流: Pager 停稳 -> [reportSettled] 回写 -> 外部只读
+ * - 命令流: 外部 -> [pendingTab] 缓冲 -> MainScreen 消费后更新选中 Tab
+ * - 状态流: Tab 选择变化 -> [reportSelected] 回写 -> 外部只读
  *
  * 单例级缓冲保证: 宿主未组合 (冷启动/深链先到) 时意图不丢失, 宿主就绪后消费;
  * replay=1 语义下重复请求自动收敛为最新目标
@@ -37,9 +37,9 @@ class TabNavigatorImpl @Inject constructor() : TabNavigator {
     override val currentTab: StateFlow<Int> = _currentTab.asStateFlow()
 
     /**
-     * 宿主首次组合时的起始页: 优先取未消费的缓冲意图, 否则取当前停留 Tab。
-     * 供 rememberPagerState(initialPage) 使用, 避免先显示默认 Tab 再跳动。
-     * 读取即消费缓冲 (getAndUpdate 置空), 起始页已由 Pager 初始化承担,
+     * 宿主首次组合时的起始 Tab: 优先取未消费的缓冲意图, 否则取当前选中 Tab。
+     * 供 MainScreen 的可保存选中状态初始化使用, 避免先显示默认 Tab 再跳动。
+     * 读取即消费缓冲 (getAndUpdate 置空), 起始选择已由 MainScreen 初始化承担,
      * 无需再经 [pendingRequests] 二次发射
      */
     val initialTab: Int
@@ -58,9 +58,9 @@ class TabNavigatorImpl @Inject constructor() : TabNavigator {
         .onEach { pendingTab.compareAndSet(it, null) }
 
     /**
-     * 宿主在 Pager 停稳后回写当前 Tab
+     * 宿主在 Tab 选择变化后回写当前 Tab
      */
-    fun reportSettled(index: Int) {
+    fun reportSelected(index: Int) {
         _currentTab.value = index
     }
 }

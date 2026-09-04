@@ -11,15 +11,15 @@ import kotlinx.coroutines.flow.StateFlow
  * 实现由宿主模块 (module_main) 以 Hilt 单例提供
  *
  * 读写分离设计:
- * - [requestTab] 是命令入口 (祈使语义: "带我去第 N 页"), 宿主未就绪时意图会被缓冲, 就绪后执行
- * - [currentTab] 是只读状态出口 (陈述语义: "当前停留在第 N 页"), 外部无法直接篡改
+ * - [requestTab] 是命令入口 (祈使语义: "选择第 N 个 Tab"), 宿主未就绪时意图会被缓冲, 就绪后执行
+ * - [currentTab] 是只读状态出口 (陈述语义: "当前选中第 N 个 Tab"), 外部无法直接篡改
  *
  */
 
 interface TabNavigator {
 
     /**
-     * 当前实际停留的 Tab 下标 (由宿主在 Pager 停稳后回写)
+     * 当前实际选中的 Tab 下标 (由宿主在选择变化后回写)
      */
     val currentTab: StateFlow<Int>
 
