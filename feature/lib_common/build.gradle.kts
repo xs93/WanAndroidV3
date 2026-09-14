@@ -46,6 +46,9 @@ dependencies {
     api(project(":feature:lib_domain"))
     api(project(":feature:lib_router"))
 
+    //通用资源
+    implementation(project(":feature:lib_res"))
+
     implementation(project(":core:lib_network"))
 
     api(libs.brvah4)

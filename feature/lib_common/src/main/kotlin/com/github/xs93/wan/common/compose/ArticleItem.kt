@@ -1,17 +1,19 @@
 package com.github.xs93.wan.common.compose
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -21,13 +23,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.text.HtmlCompat
+import com.github.xs93.compose.theme.AppTheme
 import com.github.xs93.wan.common.R
 import com.github.xs93.wan.model.entity.Article
+import com.github.xs93.wan.model.entity.Tag
 
 /**
  * 文章列表 item Compose 版, 对应原 common_item_article.xml + CommonArticleListAdapter。
@@ -53,12 +62,13 @@ fun ArticleItem(
     }
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
 
-    Card(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clickable { onClick(article) },
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         shape = RoundedCornerShape(12.dp),
+        shadowElevation = 4.dp,
+        onClick = { onClick(article) },
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -70,25 +80,52 @@ fun ArticleItem(
                 if (article.isTop) {
                     Text(
                         text = stringResource(R.string.common_article_tag_top),
-                        fontSize = 11.sp,
+                        modifier = Modifier
+                            .height(14.dp)
+                            .padding(start = 4.dp)
+                            .border(1.dp, color = TagRed, shape = RoundedCornerShape(2.dp))
+                            .padding(horizontal = 2.dp, vertical = 1.dp),
+                        fontSize = 9.sp,
                         color = TagRed,
-                        modifier = Modifier.padding(start = 4.dp),
+                        style = TextStyle(
+                            platformStyle = PlatformTextStyle(includeFontPadding = false),
+                            baselineShift = BaselineShift(0.1f)
+                        ),
+                        textAlign = TextAlign.Center
                     )
                 }
                 if (article.fresh) {
                     Text(
                         text = stringResource(R.string.common_article_tag_new),
-                        fontSize = 11.sp,
+                        modifier = Modifier
+                            .height(14.dp)
+                            .padding(start = 4.dp)
+                            .border(1.dp, color = TagRed, shape = RoundedCornerShape(2.dp))
+                            .padding(horizontal = 2.dp, vertical = 1.dp),
+                        fontSize = 9.sp,
                         color = TagRed,
-                        modifier = Modifier.padding(start = 4.dp),
+                        style = TextStyle(
+                            platformStyle = PlatformTextStyle(includeFontPadding = false),
+                            baselineShift = BaselineShift(0.1f)
+                        ),
+                        textAlign = TextAlign.Center
                     )
                 }
                 article.tags.take(2).forEach { tag ->
                     Text(
                         text = tag.name,
-                        fontSize = 11.sp,
+                        modifier = Modifier
+                            .height(14.dp)
+                            .padding(start = 4.dp)
+                            .border(1.dp, color = TagGreen, shape = RoundedCornerShape(2.dp))
+                            .padding(horizontal = 2.dp, vertical = 1.dp),
+                        fontSize = 9.sp,
                         color = TagGreen,
-                        modifier = Modifier.padding(start = 4.dp),
+                        style = TextStyle(
+                            platformStyle = PlatformTextStyle(includeFontPadding = false),
+                            baselineShift = BaselineShift(0.1f)
+                        ),
+                        textAlign = TextAlign.Center
                     )
                 }
                 Spacer(Modifier.weight(1f))
@@ -136,5 +173,53 @@ fun ArticleItem(
                 )
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun ArticleItemPreview() {
+    AppTheme {
+        ArticleItem(
+            article = Article(
+                adminAdd = false,
+                apkLink = "",
+                audit = 1,
+                author = "xs93",
+                canEdit = false,
+                chapterId = 408,
+                chapterName = "自定义 View",
+                collect = true,
+                courseId = 13,
+                desc = "",
+                descMd = "",
+                envelopePic = "",
+                fresh = true,
+                host = "",
+                id = 12345,
+                isAdminAdd = false,
+                link = "https://www.wanandroid.com/blog/show/12345",
+                niceDate = "2026-09-14 10:30",
+                niceShareDate = "",
+                origin = "",
+                prefix = "",
+                projectLink = "",
+                publishTime = 0L,
+                realSuperChapterId = 408,
+                selfVisible = 0,
+                shareDate = null,
+                shareUser = "",
+                superChapterId = 408,
+                superChapterName = "体系",
+                tags = listOf(Tag("Compose", ""), Tag("项目", "")),
+                title = "Jetpack Compose 自定义列表项完全指南",
+                type = 1,
+                userId = 1,
+                visible = 1,
+                zan = 0,
+            ),
+            onClick = {},
+            onCollectClick = {},
+        )
     }
 }
