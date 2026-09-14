@@ -30,6 +30,4 @@ android {
 dependencies {
     // 复用 MVI 内核: BaseViewModel / CommonUiEvent / IUiState / IUiEvent
     api(project(":core:lib_ui"))
-    // 图片: 复用现有 CoilManager 单例 ImageLoader
-    api(libs.coil3.compose)
 }

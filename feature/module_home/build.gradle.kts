@@ -34,8 +34,10 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:lib_compose"))
     implementation(project(":feature:lib_common"))
 
+    implementation(libs.coil3.compose)
     implementation(libs.therouter.router)
     ksp(libs.therouter.ksp)
 
