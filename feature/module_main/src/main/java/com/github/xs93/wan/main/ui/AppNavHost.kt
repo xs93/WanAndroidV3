@@ -16,7 +16,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
-import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.ui.compose.theme.AppTheme
 import com.github.xs93.wan.main.viewmodel.AppViewModel
 import com.github.xs93.wan.router.AppRoute
 import com.github.xs93.wan.router.di.EntryProviderBuilder

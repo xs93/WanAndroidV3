@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.ui.compose.theme.AppTheme
 import com.github.xs93.wan.navigator.R
 
 /**

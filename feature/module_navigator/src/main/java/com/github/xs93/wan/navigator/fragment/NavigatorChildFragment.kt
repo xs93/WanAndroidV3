@@ -4,9 +4,9 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.github.xs93.core.ktx.observerState
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBFragment
-import com.github.xs93.ui.ui.layoutManager.CenterLinearLayoutManager
+import com.github.xs93.ui.view.base.mvi.observerState
+import com.github.xs93.ui.view.base.ui.viewbinding.BaseVBFragment
+import com.github.xs93.ui.view.ui.layoutManager.CenterLinearLayoutManager
 import com.github.xs93.wan.model.entity.Navigation
 import com.github.xs93.wan.navigator.adapter.NavigatorChipAdapter
 import com.github.xs93.wan.navigator.adapter.NavigatorChipChildrenAdapter

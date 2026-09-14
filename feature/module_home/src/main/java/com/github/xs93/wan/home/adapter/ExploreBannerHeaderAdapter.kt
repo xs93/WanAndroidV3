@@ -45,7 +45,7 @@ class ExploreBannerHeaderAdapter(private val lifecycle: Lifecycle) :
         val binding = HomeLayoutExploreBannerBinding.inflate(layoutInflater, parent, false)
         val bannerViewPager: BannerViewPager<Banner> = binding.root.findViewById(R.id.banner)
         bannerViewPager.apply {
-            val normalColor = context.color(com.github.xs93.ui.R.color.color_666666)
+            val normalColor = context.color(com.github.xs93.ui.view.R.color.color_666666)
             val selectedColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
             setIndicatorSliderColor(normalColor, selectedColor)
             setIndicatorSlideMode(IndicatorSlideMode.WORM)

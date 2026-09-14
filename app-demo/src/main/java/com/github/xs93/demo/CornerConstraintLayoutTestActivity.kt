@@ -3,7 +3,7 @@ package com.github.xs93.demo
 import android.os.Bundle
 import androidx.core.graphics.Insets
 import com.github.xs93.demo.databinding.ActivityCornerLayoutTestBinding
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBActivity
+import com.github.xs93.ui.view.base.ui.viewbinding.BaseVBActivity
 
 /**
  * @author XuShuai

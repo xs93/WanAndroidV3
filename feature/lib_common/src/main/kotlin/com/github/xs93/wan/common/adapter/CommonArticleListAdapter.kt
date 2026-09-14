@@ -5,9 +5,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import com.chad.library.adapter4.BaseQuickAdapter
-import com.github.xs93.core.ktx.gone
+import com.github.xs93.ui.view.ktx.gone
 import com.github.xs93.core.ktx.toHtml
-import com.github.xs93.core.ktx.visible
+import com.github.xs93.ui.view.ktx.visible
 import com.github.xs93.wan.common.R
 import com.github.xs93.wan.common.databinding.CommonItemArticleBinding
 import com.github.xs93.wan.common.diff.ArticleItemCallback

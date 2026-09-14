@@ -34,7 +34,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:lib_compose"))
+    implementation(project(":core:lib_ui_compose"))
     implementation(project(":feature:lib_common"))
 
     implementation(libs.coil3.compose)

@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.lifecycleScope
-import com.github.xs93.compose.base.BaseComposeFragment
+import com.github.xs93.ui.compose.base.BaseComposeFragment
 import com.github.xs93.core.log.logD
 import com.github.xs93.wan.common.service.IMusicService
 import com.github.xs93.wan.mine.compose.MineScreen

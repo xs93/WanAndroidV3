@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.ui.compose.theme.AppTheme
 import com.github.xs93.core.ktx.launcher
 import com.github.xs93.wan.main.ui.AppNavHost
 import dagger.hilt.android.AndroidEntryPoint

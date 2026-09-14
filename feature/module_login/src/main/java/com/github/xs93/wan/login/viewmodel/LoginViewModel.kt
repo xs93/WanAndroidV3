@@ -1,13 +1,14 @@
 package com.github.xs93.wan.login.viewmodel
 
+import com.github.xs93.core.ktx.getString
 import com.github.xs93.core.ktx.launcher
-import com.github.xs93.ui.base.viewmodel.BaseViewModel
-import com.github.xs93.ui.base.viewmodel.IUiAction
-import com.github.xs93.ui.base.viewmodel.IUiEvent
-import com.github.xs93.ui.base.viewmodel.IUiState
-import com.github.xs93.ui.base.viewmodel.mviActions
-import com.github.xs93.ui.base.viewmodel.mviEvents
-import com.github.xs93.ui.base.viewmodel.mviStates
+import com.github.xs93.mvi.BaseViewModel
+import com.github.xs93.mvi.IUiAction
+import com.github.xs93.mvi.IUiEvent
+import com.github.xs93.mvi.IUiState
+import com.github.xs93.mvi.mviActions
+import com.github.xs93.mvi.mviEvents
+import com.github.xs93.mvi.mviStates
 import com.github.xs93.wan.common.R
 import com.github.xs93.wan.data.respotory.AccountRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

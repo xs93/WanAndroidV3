@@ -15,7 +15,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.updatePadding
 import com.github.xs93.core.ktx.addOnBackPressedCallback
 import com.github.xs93.core.web.WebViewPool
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBActivity
+import com.github.xs93.ui.view.base.ui.viewbinding.BaseVBActivity
 import com.github.xs93.wan.router.PageRouterPath
 import com.gitub.xs93.wan.web.databinding.ArticleWebActivityBinding
 import com.orhanobut.logger.Logger

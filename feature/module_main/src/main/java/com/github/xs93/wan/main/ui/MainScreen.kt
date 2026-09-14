@@ -61,8 +61,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import com.github.xs93.compose.theme.AppThemePreviewWrapper
-import com.github.xs93.compose.theme.mainTabNormalColor
+import com.github.xs93.ui.compose.theme.AppThemePreviewWrapper
+import com.github.xs93.ui.compose.theme.mainTabNormalColor
 import com.github.xs93.core.toast.ToastUtils
 import com.github.xs93.wan.main.R
 import com.github.xs93.wan.main.viewmodel.MainEvent

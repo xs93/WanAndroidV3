@@ -40,7 +40,7 @@ dependencies {
 
     implementation(project(":feature:lib_common"))
     // Compose 主题与 MVI 桥接
-    implementation(project(":core:lib_compose"))
+    implementation(project(":core:lib_ui_compose"))
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.therouter.router)

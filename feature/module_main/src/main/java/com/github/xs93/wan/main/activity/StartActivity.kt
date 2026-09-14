@@ -6,7 +6,7 @@ import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.github.xs93.core.ktx.launcher
 import com.github.xs93.core.ktx.startActivitySafe
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBActivity
+import com.github.xs93.ui.view.base.ui.viewbinding.BaseVBActivity
 import com.github.xs93.wan.main.databinding.ActivityStartBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay

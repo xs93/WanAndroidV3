@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
@@ -12,10 +11,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -100,58 +95,4 @@ fun Fragment.repeatOnStarted(
     block: suspend CoroutineScope.() -> Unit,
 ): Job {
     return repeatOnLifecycle(Lifecycle.State.STARTED, context, start, block)
-}
-
-fun <R> ComponentActivity.observerState(
-    flow: Flow<R>,
-    areEquivalent: ((old: R, new: R) -> Boolean)? = null,
-    action: suspend (R) -> Unit
-) {
-    val tempFlow = flow.flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
-    if (areEquivalent != null) {
-        tempFlow.distinctUntilChanged(areEquivalent)
-            .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
-            .onEach { action.invoke(it) }
-            .launchIn(lifecycleScope)
-    } else {
-        tempFlow.distinctUntilChanged()
-            .onEach {
-                action.invoke(it)
-            }
-            .launchIn(lifecycleScope)
-    }
-}
-
-fun <R> Fragment.observerState(
-    flow: Flow<R>,
-    areEquivalent: ((old: R, new: R) -> Boolean)? = null,
-    action: suspend (R) -> Unit
-) {
-    val tempFlow = flow.flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
-    if (areEquivalent != null) {
-        tempFlow
-            .distinctUntilChanged(areEquivalent)
-            .onEach { action.invoke(it) }
-            .launchIn(viewLifecycleOwner.lifecycleScope)
-    } else {
-        tempFlow.distinctUntilChanged()
-            .onEach { action.invoke(it) }
-            .launchIn(viewLifecycleOwner.lifecycleScope)
-    }
-}
-
-fun <R> ComponentActivity.observerEvent(flow: Flow<R>, action: suspend (R) -> Unit) {
-    flow.flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
-        .onEach {
-            action.invoke(it)
-        }
-        .launchIn(lifecycleScope)
-}
-
-fun <R> Fragment.observerEvent(flow: Flow<R>, action: suspend (R) -> Unit) {
-    flow.flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.STARTED)
-        .onEach {
-            action.invoke(it)
-        }
-        .launchIn(viewLifecycleOwner.lifecycleScope)
 }

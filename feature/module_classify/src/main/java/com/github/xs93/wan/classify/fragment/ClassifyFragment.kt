@@ -1,7 +1,7 @@
 package com.github.xs93.wan.classify.fragment
 
 import androidx.compose.runtime.Composable
-import com.github.xs93.compose.base.BaseComposeFragment
+import com.github.xs93.ui.compose.base.BaseComposeFragment
 import com.github.xs93.wan.classify.compose.ClassifyScreen
 import com.github.xs93.wan.router.PageRouterPath
 import com.therouter.router.Route

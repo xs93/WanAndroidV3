@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.ui.compose.theme.AppTheme
 import com.github.xs93.wan.router.AppRoute
 import com.github.xs93.wan.router.LocalTabNavigator
 import com.github.xs93.wan.router.nav.LocalAppNavigator

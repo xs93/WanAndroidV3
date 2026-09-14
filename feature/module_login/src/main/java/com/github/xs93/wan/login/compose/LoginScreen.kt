@@ -44,9 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.github.xs93.compose.mvi.EventEffect
-import com.github.xs93.compose.mvi.WanScreenScaffold
-import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.ui.compose.mvi.EventEffect
+import com.github.xs93.ui.compose.mvi.WanScreenScaffold
+import com.github.xs93.ui.compose.theme.AppTheme
 import com.github.xs93.wan.login.R
 import com.github.xs93.wan.login.viewmodel.LoginAction
 import com.github.xs93.wan.login.viewmodel.LoginEvent

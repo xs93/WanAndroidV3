@@ -4,11 +4,11 @@ import android.annotation.SuppressLint
 import com.github.xs93.core.ktx.launcher
 import com.github.xs93.core.ktx.launcherIO
 import com.github.xs93.core.utils.net.KNetwork
-import com.github.xs93.ui.base.viewmodel.BaseViewModel
-import com.github.xs93.ui.base.viewmodel.IUiAction
-import com.github.xs93.ui.base.viewmodel.IUiState
-import com.github.xs93.ui.base.viewmodel.mviActions
-import com.github.xs93.ui.base.viewmodel.mviStates
+import com.github.xs93.mvi.BaseViewModel
+import com.github.xs93.mvi.IUiAction
+import com.github.xs93.mvi.IUiState
+import com.github.xs93.mvi.mviActions
+import com.github.xs93.mvi.mviStates
 import com.github.xs93.wan.common.model.ListState
 import com.github.xs93.wan.common.model.ListUiState
 import com.github.xs93.wan.common.model.PageStatus

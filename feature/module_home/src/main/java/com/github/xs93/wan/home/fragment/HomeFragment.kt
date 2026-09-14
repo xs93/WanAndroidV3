@@ -4,12 +4,12 @@ import android.os.Bundle
 import android.view.View
 import androidx.core.graphics.Insets
 import androidx.core.view.updatePadding
-import com.github.xs93.core.ktx.setSingleClickListener
+import com.github.xs93.ui.view.ktx.setSingleClickListener
 import com.github.xs93.core.ktx.string
 import com.github.xs93.core.ktx.viewLifecycle
-import com.github.xs93.ui.adapter.SimpleViewPagerAdapter
-import com.github.xs93.ui.base.ui.viewbinding.BaseVBFragment
-import com.github.xs93.ui.kts.setTouchSlopMultiple
+import com.github.xs93.ui.view.adapter.SimpleViewPagerAdapter
+import com.github.xs93.ui.view.base.ui.viewbinding.BaseVBFragment
+import com.github.xs93.ui.view.ktx.setTouchSlopMultiple
 import com.github.xs93.wan.common.service.IMainService
 import com.github.xs93.wan.home.R
 import com.github.xs93.wan.home.databinding.HomeFragmentHomeBinding

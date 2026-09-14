@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.github.xs93.compose.widget.AutoScrollBanner
+import com.github.xs93.ui.compose.widget.AutoScrollBanner
 import com.github.xs93.wan.home.viewmodel.ExploreUiAction
 import com.github.xs93.wan.home.viewmodel.ExploreViewModel
 import com.github.xs93.wan.model.entity.Banner

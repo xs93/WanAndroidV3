@@ -37,7 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.github.xs93.compose.theme.AppTheme
+import com.github.xs93.ui.compose.theme.AppTheme
 import com.github.xs93.wan.common.R
 import com.github.xs93.wan.common.model.ListState
 import com.github.xs93.wan.common.model.ListUiState

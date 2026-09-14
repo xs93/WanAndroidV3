@@ -27,7 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import com.github.xs93.compose.theme.AppThemePreviewWrapper
+import com.github.xs93.ui.compose.theme.AppThemePreviewWrapper
 import com.github.xs93.core.ktx.findActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

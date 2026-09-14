@@ -37,10 +37,10 @@ dependencies {
 
     api(project(":core:lib_core"))
     api(project(":core:lib_kv"))
-    api(project(":core:lib_ui"))
-    api(project(":core:lib_widget"))
+    api(project(":core:lib_mvi"))
+    api(project(":core:lib_ui_view"))
     api(project(":core:lib_coil"))
-    api(project(":core:lib_compose"))
+    api(project(":core:lib_ui_compose"))
     api(project(":feature:lib_model"))
     api(project(":feature:lib_data"))
     api(project(":feature:lib_domain"))

@@ -24,9 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.github.xs93.compose.theme.AppTheme
-import com.github.xs93.compose.widget.WrapContentTabRow
-import com.github.xs93.compose.widget.WrapContentTabRowDefaults
+import com.github.xs93.ui.compose.theme.AppTheme
+import com.github.xs93.ui.compose.widget.WrapContentTabRow
+import com.github.xs93.ui.compose.widget.WrapContentTabRowDefaults
 import com.github.xs93.wan.home.R
 
 /**

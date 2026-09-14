@@ -1,7 +1,7 @@
 package com.github.xs93.wan.home.fragment
 
 import androidx.compose.runtime.Composable
-import com.github.xs93.compose.base.BaseComposeFragment
+import com.github.xs93.ui.compose.base.BaseComposeFragment
 import com.github.xs93.wan.home.compose.AnswerScreen
 import dagger.hilt.android.AndroidEntryPoint
 

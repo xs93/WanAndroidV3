@@ -1,10 +1,10 @@
 package com.github.xs93.wan.main.viewmodel
 
 import com.github.xs93.core.ktx.launcher
-import com.github.xs93.ui.base.viewmodel.BaseViewModel
-import com.github.xs93.ui.base.viewmodel.IUiAction
-import com.github.xs93.ui.base.viewmodel.IUiEvent
-import com.github.xs93.ui.base.viewmodel.mviActions
+import com.github.xs93.mvi.BaseViewModel
+import com.github.xs93.mvi.IUiAction
+import com.github.xs93.mvi.IUiEvent
+import com.github.xs93.mvi.mviActions
 import com.github.xs93.wan.common.service.IMainService
 import com.github.xs93.wan.data.respotory.AccountRepository
 import com.github.xs93.wan.main.navigation.TabNavigatorImpl

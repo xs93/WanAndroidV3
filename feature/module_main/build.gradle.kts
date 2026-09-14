@@ -35,7 +35,7 @@ android {
 dependencies {
     implementation(project(":feature:lib_common"))
     // Compose 主题与 MVI 桥接
-    implementation(project(":core:lib_compose"))
+    implementation(project(":core:lib_ui_compose"))
 
     //通用资源
     implementation(project(":feature:lib_res"))

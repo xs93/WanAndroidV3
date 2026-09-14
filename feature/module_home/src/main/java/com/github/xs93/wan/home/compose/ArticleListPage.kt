@@ -8,8 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import com.github.xs93.compose.mvi.WanScreenScaffold
-import com.github.xs93.ui.base.viewmodel.BaseViewModel
+import com.github.xs93.ui.compose.mvi.WanScreenScaffold
+import com.github.xs93.mvi.BaseViewModel
 import com.github.xs93.wan.common.compose.ArticleList
 import com.github.xs93.wan.common.compose.WanStatusLayout
 import com.github.xs93.wan.common.model.ListState

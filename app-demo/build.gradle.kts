@@ -37,11 +37,10 @@ android {
 
 dependencies {
 
-    api(project(":core:lib_ui"))
+    api(project(":core:lib_ui_view"))
     api(project(":core:lib_coil"))
     api(project(":core:lib_network"))
     api(project(":core:lib_core"))
-    api(project(":core:lib_widget"))
     api(project(":core:lib_camera"))
     api(project(":core:lib_kv"))
 
