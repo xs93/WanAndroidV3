@@ -57,7 +57,7 @@ fun HomeScreen(onMenuClick: () -> Unit = {}) {
         ) {
             WrapContentTabRow(
                 pagerState = pagerState,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             ) { index, selected, onClick ->
                 WrapContentTabRowDefaults.Tab(
                     selected = selected,
@@ -88,12 +88,15 @@ fun HomeScreen(onMenuClick: () -> Unit = {}) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            beyondViewportPageCount = tabs.size - 1
         ) { page ->
-            when (tabs[page]) {
-                R.string.home_tab_square -> ExploreScreen()
-                R.string.home_tab_answer -> ExploreScreen()
-                else -> ExploreScreen()
+            val isCurrentPage = page == pagerState.settledPage
+            when (page) {
+                0 -> ExploreScreen(isCurrentPage = isCurrentPage)
+                1 -> SquareScreen(isCurrentPage = isCurrentPage)
+                2 -> AnswerScreen(isCurrentPage = isCurrentPage)
+                else -> error("Unknown home tab index: $page")
             }
         }
     }
