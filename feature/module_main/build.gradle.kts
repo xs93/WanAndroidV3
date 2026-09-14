@@ -37,6 +37,9 @@ dependencies {
     // Compose 主题与 MVI 桥接
     implementation(project(":core:lib_compose"))
 
+    //通用资源
+    implementation(project(":feature:lib_res"))
+
     // 底部导航 Tab 业务模块通过 Hilt + Navigation3 Entry 注入, 不再直接依赖
 
     implementation(libs.therouter.router)
